@@ -12,6 +12,7 @@ const required = [
   "icon.svg",
   "assets/css/styles.css",
   "assets/js/editor.js",
+  "assets/js/phase1.js",
   "assets/js/studio.js",
   "assets/js/pwa.js"
 ];
@@ -28,6 +29,7 @@ assert.match(html, /<title>SnapLab — Free Photo Editor<\/title>/);
 for (const path of [
   "./assets/css/styles.css",
   "./assets/js/editor.js",
+  "./assets/js/phase1.js",
   "./assets/js/studio.js",
   "./assets/js/pwa.js"
 ]) {
@@ -52,6 +54,7 @@ for (const icon of manifest.icons) {
 for (const asset of [
   "./assets/css/styles.css",
   "./assets/js/editor.js",
+  "./assets/js/phase1.js",
   "./assets/js/studio.js",
   "./assets/js/pwa.js",
   "./manifest.webmanifest",
@@ -62,6 +65,7 @@ for (const asset of [
 
 for (const file of [
   "assets/js/editor.js",
+  "assets/js/phase1.js",
   "assets/js/studio.js",
   "assets/js/pwa.js",
   "sw.js"
@@ -71,4 +75,4 @@ for (const file of [
 }
 
 console.log("SnapLab quality checks passed.");
-console.log("Checked " + required.length + " app files, " + ids.length + " HTML IDs, PWA manifest and 4 JavaScript files.");
+console.log("Checked " + required.length + " app files, " + ids.length + " HTML IDs, PWA manifest and 5 JavaScript files.");

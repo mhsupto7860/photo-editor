@@ -4,6 +4,11 @@
   const $$ = function(s){return Array.from(document.querySelectorAll(s));};
   const canvas=$("#photoCanvas"), ctx=canvas.getContext("2d",{willReadFrequently:false});
   const stage=$("#stage"), fileInput=$("#fileInput"), emptyState=$("#emptyState"), canvasWrap=$("#canvasWrap");
+  const beforeCanvas=document.createElement("canvas");
+  beforeCanvas.id="beforeCanvas";beforeCanvas.hidden=true;beforeCanvas.setAttribute("aria-label","Original photo preview");
+  canvas.parentNode.insertBefore(beforeCanvas,canvas);
+  const beforeCtx=beforeCanvas.getContext("2d");
+  let compareMode=false;
   let sourceImage=null, fileName="", toastTimer=null, history=[], historyIndex=-1;
   const defaults={brightness:100,contrast:100,saturation:100,warmth:0,blur:0,rotation:0,flipX:1,flipY:1,preset:"original",text:"",textSize:54,textColor:"#ffffff",textShadow:true,cropRatio:"free"};
   let state=Object.assign({},defaults);
@@ -23,7 +28,9 @@
   function saveHistory(){const snap=JSON.stringify(state);if(history[historyIndex]===snap)return;history=history.slice(0,historyIndex+1);history.push(snap);if(history.length>40)history.shift();historyIndex=history.length-1;updateHistoryButtons();}
   function updateHistoryButtons(){$("#undoBtn").disabled=historyIndex<=0;$("#redoBtn").disabled=historyIndex<0||historyIndex>=history.length-1;}
   function restoreSnapshot(index){if(index<0||index>=history.length)return;historyIndex=index;state=JSON.parse(history[index]);syncControls();render();updateHistoryButtons();}
-  function setImage(img,name){sourceImage=img;fileName=name||"photo";state=Object.assign({},defaults);history=[];historyIndex=-1;saveHistory();emptyState.classList.add("hidden");canvasWrap.classList.add("visible");$("#stageFooter").classList.remove("hidden");$("#fileInfo").textContent=fileName;$("#imageMeta").textContent=Math.round(img.naturalWidth||img.width)+" × "+Math.round(img.naturalHeight||img.height)+" px";render();toast("Photo ready — happy editing!");}
+  function refreshBeforeCanvas(){if(!sourceImage)return;const w=sourceImage.naturalWidth||sourceImage.width,h=sourceImage.naturalHeight||sourceImage.height;beforeCanvas.width=w;beforeCanvas.height=h;beforeCtx.clearRect(0,0,w,h);beforeCtx.drawImage(sourceImage,0,0,w,h);}
+  function setCompareMode(active){if(active&&!sourceImage){toast("Choose a photo before comparing.");return;}compareMode=!!active;beforeCanvas.hidden=!compareMode;canvas.hidden=compareMode;const overlay=$("#studioOverlay");if(overlay)overlay.hidden=compareMode;const button=$("#compareBtn");if(button){button.disabled=!sourceImage;button.setAttribute("aria-pressed",String(compareMode));button.textContent=compareMode?"↩ Back to edit":"◐ Compare";button.title=compareMode?"Return to your edited photo":"Compare the original photo with your edit";}}
+  function setImage(img,name){sourceImage=img;fileName=name||"photo";state=Object.assign({},defaults);refreshBeforeCanvas();setCompareMode(false);history=[];historyIndex=-1;saveHistory();emptyState.classList.add("hidden");canvasWrap.classList.add("visible");$("#stageFooter").classList.remove("hidden");$("#fileInfo").textContent=fileName;$("#imageMeta").textContent=Math.round(img.naturalWidth||img.width)+" × "+Math.round(img.naturalHeight||img.height)+" px";render();toast("Photo ready — happy editing!");}
   function loadFile(file){if(!file)return;if(!file.type||file.type.indexOf("image/")!==0){toast("Please choose an image file.");return;}if(file.size>35*1024*1024){toast("This image is larger than 35 MB.");return;}const url=URL.createObjectURL(file);const img=new Image();img.onload=function(){URL.revokeObjectURL(url);setImage(img,file.name);};img.onerror=function(){URL.revokeObjectURL(url);toast("This image could not be opened.");};img.src=url;}
   function render(){
     if(!sourceImage)return;
@@ -45,7 +52,7 @@
     $("#imageMeta").textContent=w+" × "+h+" px";
     canvas.style.width="auto";canvas.style.height="auto";applyZoom();
   }
-  function applyZoom(){const z=Number($("#zoom").value)||85;$("#zoomValue").textContent=z+"%";if(sourceImage){const maxW=Math.max(240,stage.clientWidth-90);const naturalW=canvas.width;const base=Math.min(1,maxW/naturalW);canvas.style.width=Math.round(naturalW*base*z/85)+"px";canvas.style.height="auto";}}
+  function applyZoom(){const z=Number($("#zoom").value)||85;$("#zoomValue").textContent=z+"%";if(sourceImage){const maxW=Math.max(240,stage.clientWidth-90);const naturalW=canvas.width;const base=Math.min(1,maxW/naturalW);canvas.style.width=Math.round(naturalW*base*z/85)+"px";canvas.style.height="auto";beforeCanvas.style.width=canvas.style.width;beforeCanvas.style.height="auto";}}
   function syncControls(){
     ["brightness","contrast","saturation","warmth","blur"].forEach(function(key){$("#"+key).value=state[key];});
     $("#brightnessVal").textContent=state.brightness+"%";$("#contrastVal").textContent=state.contrast+"%";$("#saturationVal").textContent=state.saturation+"%";$("#warmthVal").textContent=state.warmth>0?"+"+state.warmth:state.warmth;$("#blurVal").textContent=state.blur+" px";
@@ -76,7 +83,7 @@
     const w=canvas.width,h=canvas.height,target=Number(ratio);let cw=w,ch=h;
     if(w/h>target)cw=Math.round(h*target);else ch=Math.round(w/target);
     const sx=Math.round((w-cw)/2),sy=Math.round((h-ch)/2),c=document.createElement("canvas");c.width=cw;c.height=ch;c.getContext("2d").drawImage(canvas,sx,sy,cw,ch,0,0,cw,ch);
-    const cropped=new Image();cropped.onload=function(){sourceImage=cropped;state=Object.assign({},defaults);history=[];historyIndex=-1;saveHistory();syncControls();render();toast("Crop applied.");};cropped.src=c.toDataURL("image/png");
+    const cropped=new Image();cropped.onload=function(){sourceImage=cropped;refreshBeforeCanvas();setCompareMode(false);state=Object.assign({},defaults);history=[];historyIndex=-1;saveHistory();syncControls();render();toast("Crop applied.");};cropped.src=c.toDataURL("image/png");
   });
   $("#overlayText").addEventListener("input",function(){state.text=this.value;$("#textCount").textContent=this.value.length+" / 80";render();});$("#overlayText").addEventListener("change",saveHistory);
   $("#textSize").addEventListener("input",function(){state.textSize=Number(this.value);$("#textSizeVal").textContent=state.textSize+" px";render();});$("#textSize").addEventListener("change",saveHistory);
@@ -90,5 +97,18 @@
   function downloadImage(){if(!hasImage())return;const type=$("#exportFormat").value;const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;out.getContext("2d").drawImage(canvas,0,0);const mime=type==="image/jpeg"?"image/jpeg":"image/png";const url=out.toDataURL(mime,mime==="image/jpeg"?.92:undefined);const a=document.createElement("a");const base=(fileName||"snaplab-photo").replace(/\.[^/.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-");a.href=url;a.download=base+"-edited."+(mime==="image/jpeg"?"jpg":"png");document.body.appendChild(a);a.click();a.remove();toast("Your edited photo has been downloaded.");}
   $("#downloadBtn").addEventListener("click",downloadImage);
   document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();restoreSnapshot(historyIndex-1);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();restoreSnapshot(historyIndex+1);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="o"){e.preventDefault();openFile();}});
+  window.SnapLabEditor={
+    hasImage:function(){return !!sourceImage;},
+    toggleCompare:function(){setCompareMode(!compareMode);},
+    setCompare:function(active){setCompareMode(active);},
+    getPresetValues:function(){return {brightness:state.brightness,contrast:state.contrast,saturation:state.saturation,warmth:state.warmth,blur:state.blur};},
+    applyCustomPreset:function(values,label){
+      if(!hasImage())return false;
+      const limits={brightness:[0,200],contrast:[0,200],saturation:[0,200],warmth:[-100,100],blur:[0,12]};
+      Object.keys(limits).forEach(function(key){const value=Number(values&&values[key]);if(Number.isFinite(value)){state[key]=Math.min(limits[key][1],Math.max(limits[key][0],value));}});
+      state.preset="custom";syncControls();render();saveHistory();toast((label||"Custom")+" preset applied.");return true;
+    }
+  };
+  const compareButton=$("#compareBtn");if(compareButton)compareButton.addEventListener("click",function(){setCompareMode(!compareMode);});
   syncControls();updateHistoryButtons();
 })();

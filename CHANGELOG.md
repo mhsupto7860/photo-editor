@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 — Local draft recovery (Phase 7)
+
+- Added browser-local IndexedDB autosave with manual save, restore and delete controls.
+- Recovery snapshots combine the visible composition and are capped at a 2560 px long edge.
+- Added explicit flattened-snapshot and browser-storage limitations in the UI and documentation.
+- Included the recovery module in the offline app shell and automated quality checks.
+
+
 ## 1.5.0 — Local AI Studio (Phase 3)
 
 - Added opt-in portrait background removal with MODNet.

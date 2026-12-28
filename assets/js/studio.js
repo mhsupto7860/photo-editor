@@ -56,11 +56,11 @@
   qs("#studioFrameColor").addEventListener("input",drawOverlay);
   qs("#studioResetFx").addEventListener("click",()=>{vignette=0;grain=0;frame="none";qs("#studioVignette").value=0;qs("#studioGrain").value=0;qs("#studioFrame").value="none";drawOverlay();});
   qs("#studioApplyCrop").addEventListener("click",()=>{if(!photo.width||!cropRect||cropRect.w<4||cropRect.h<4){tell("Choose Freehand crop selection and drag over the photo first.");return;}const x=Math.round(cropRect.x),y=Math.round(cropRect.y),w=Math.max(1,Math.round(cropRect.w)),h=Math.max(1,Math.round(cropRect.h));const merged=document.createElement("canvas");merged.width=photo.width;merged.height=photo.height;const m=merged.getContext("2d"),retouch=qs("#retouchOverlay");if(photo.style.visibility!=="hidden"){m.globalAlpha=Number(photo.style.opacity||1);m.drawImage(photo,0,0);}if(retouch&&retouch.style.visibility!=="hidden"){m.globalAlpha=Number(retouch.style.opacity||1);m.drawImage(retouch,0,0);}if(overlay.style.visibility!=="hidden"){m.globalAlpha=Number(overlay.style.opacity||1);m.drawImage(overlay,0,0);}m.globalAlpha=1;const out=document.createElement("canvas");out.width=w;out.height=h;out.getContext("2d").drawImage(merged,x,y,w,h,0,0,w,h);out.toBlob(blob=>{if(!blob){tell("Could not apply crop.");return;}const f=new File([blob],"snaplab-crop.png",{type:"image/png"});const dt=new DataTransfer();dt.items.add(f);fileInput.files=dt.files;fileInput.dispatchEvent(new Event("change",{bubbles:true}));cropRect=null;updateCropBox();setMode("none");strokes=[];captions=[];vignette=grain=0;frame="none";qs("#studioVignette").value=0;qs("#studioGrain").value=0;qs("#studioFrame").value="none";},"image/png");});
-  function buildCompositeCanvas(){
+  function buildCompositeCanvas(maxSideOverride){
     if(!photo.width||!photo.height)return null;
     syncOverlaySize(false);
     const maxVal=qs("#studioExportSize").value;
-    const max=maxVal==="original"?Math.max(photo.width,photo.height):Number(maxVal);
+    const max=maxSideOverride?Number(maxSideOverride):(maxVal==="original"?Math.max(photo.width,photo.height):Number(maxVal));
     const scale=Math.min(1,max/Math.max(photo.width,photo.height));
     const merged=document.createElement("canvas");
     merged.width=Math.max(1,Math.round(photo.width*scale));
@@ -130,6 +130,15 @@
     if(!b)return;
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();exportComposite();
   },true);
+  window.SnapLabStudio={
+    createRecoveryBlob:function(){
+      const merged=buildCompositeCanvas(2560);
+      if(!merged)return Promise.reject(new Error("Choose a photo before saving a recovery draft."));
+      return new Promise((resolve,reject)=>{
+        merged.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode the recovery snapshot. Try a smaller image.")),"image/webp",.9);
+      });
+    }
+  };
   const extraLooks={rose:[105,103,118,22,2,12,4],forest:[100,118,128,-12,0,8,18],matte:[108,87,83,8,0,24,8],dramatic:[94,145,115,-5,0,0,42],pastel:[114,82,91,14,0,18,0],noir:[96,138,0,0,0,0,35]};
   Object.keys(extraLooks).forEach(name=>{const make=()=>{const v=extraLooks[name];[["brightness",v[0]],["contrast",v[1]],["saturation",v[2]],["warmth",v[3]],["blur",v[4]]].forEach(([id,value])=>{const el=qs("#"+id);if(el){el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}});vignette=v[6];qs("#studioVignette").value=v[6];grain=v[5];qs("#studioGrain").value=v[5];drawOverlay();tell(name.charAt(0).toUpperCase()+name.slice(1)+" look applied.");};qsa("[data-preset='"+name+"']").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();make();}));});
   const mo=new MutationObserver(()=>{if(photo.width&&photo.height){syncOverlaySize(true);drawOverlay();}});mo.observe(photo,{attributes:true,attributeFilter:["width","height"]});

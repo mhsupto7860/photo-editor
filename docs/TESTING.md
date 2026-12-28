@@ -24,7 +24,11 @@ Use non-sensitive sample images. Test a small image and a larger image where dev
 - [ ] Add text, stickers and drawings; verify undo and redo.
 - [ ] Apply vignette, grain and a frame.
 - [ ] Export PNG, JPG and WEBP; open each exported file.
-- [ ] Reload the page and confirm the editor starts in a clean state.
+- [ ] Make several edits, wait for local draft autosave, reload, and confirm the recovery status appears.
+- [ ] Restore the local draft and verify the flattened image visually matches the saved visible composition.
+- [ ] Confirm recovery does not claim to restore separate layers, hidden layers or undo history.
+- [ ] Delete the local draft and verify the recovery controls return to the empty state.
+- [ ] Reload the page and confirm the editor starts in a clean state when no draft is restored.
 - [ ] Toggle dark/light theme and confirm the preference survives a reload.
 - [ ] Apply edits, switch to Compare, verify the original is shown, then return to the edited preview.
 - [ ] Save a named custom preset, reload, apply it and delete it.

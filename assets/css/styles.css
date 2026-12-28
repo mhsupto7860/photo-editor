@@ -103,3 +103,15 @@ html[data-theme="dark"] .layer-control{background:#111a29;border-color:var(--lin
 html[data-theme="dark"] .ai-local-badge{background:#12352e;color:#88dfbd}
 html[data-theme="dark"] .ai-progress-wrap,html[data-theme="dark"] .ai-status{background:#111a29}
 @media(max-width:720px){.ai-tool-card{padding:11px}.ai-tool-heading{align-items:flex-start}}
+
+/* Phase 7: local recovery controls. */
+.draft-box{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.draft-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.draft-heading strong{font-size:11px}
+.draft-heading span{font-size:9px;color:var(--green);font-weight:800}
+.draft-box p{margin:0}
+.draft-actions{grid-template-columns:1fr 1fr}
+.draft-actions .btn{font-size:10px;padding:9px 6px}
+.draft-delete{justify-self:start;border:0;padding:2px 0;background:transparent;color:var(--muted);font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.draft-delete:disabled{opacity:.4;cursor:not-allowed}
+html[data-theme="dark"] .draft-box{background:#111a29;border-color:var(--line)}

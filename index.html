@@ -287,6 +287,16 @@
         <button class="btn" id="copyImageBtn" type="button">▣ Copy image</button>
       </div>
       <div class="text-help">Copy as PNG to paste into messages, documents or other apps. Your original file is never overwritten.</div>
+      <section class="draft-box" aria-labelledby="draftTitle">
+        <div class="draft-heading"><strong id="draftTitle">Local draft recovery</strong><span>On this device</span></div>
+        <p class="text-help" id="draftStatus" role="status" aria-live="polite">Your recent edits can be recovered from this browser after a short pause.</p>
+        <div class="studio-buttons draft-actions">
+          <button class="btn" id="saveDraftBtn" type="button">Save draft now</button>
+          <button class="btn" id="restoreDraftBtn" type="button" disabled>Restore saved draft</button>
+        </div>
+        <button class="draft-delete" id="deleteDraftBtn" type="button" disabled>Delete local draft</button>
+        <p class="text-help">Recovery stores a flattened snapshot up to 2560 px on your device. Separate layers, hidden layers and undo history are not preserved. This is not cloud backup.</p>
+      </section>
     </div>
   </aside>
 </main>
@@ -317,6 +327,7 @@
 <script src="./assets/js/phase2.js"></script>
 <script src="./assets/js/phase3.js"></script>
 <script src="./assets/js/studio.js"></script>
+<script src="./assets/js/draft.js"></script>
 <script src="./assets/js/resize.js"></script>
 <script src="./assets/js/pwa.js"></script>
 </body>

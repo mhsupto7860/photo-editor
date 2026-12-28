@@ -16,6 +16,7 @@ const required = [
   "assets/js/phase2.js",
   "assets/js/phase3.js",
   "assets/js/studio.js",
+  "assets/js/draft.js",
   "assets/js/resize.js",
   "assets/js/pwa.js"
 ];
@@ -29,7 +30,7 @@ const manifest = JSON.parse(readFileSync(resolve(root, "manifest.webmanifest"), 
 const serviceWorker = readFileSync(resolve(root, "sw.js"), "utf8");
 
 assert.match(html, /<title>SnapLab — Free Photo Editor<\/title>/);
-for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList", "hslChannel", "hslHue", "hslSaturation", "hslLightness", "curveGraph", "curveChannel", "layerPhotoVisible", "layerRetouchVisible", "layerStudioVisible", "retouchMode", "retouchBrush", "clearRetouch", "aiRemoveBackground", "aiMaskBrush", "aiMaskEraser", "aiMaskStop", "aiBrushSize", "aiClearMask", "aiRemoveObject", "aiUpscale", "aiProgress", "aiResultPreview", "aiDownloadResult", "aiOpenResult", "copyImageBtn", "resizePreset", "resizeWidth", "resizeHeight", "resizeLockRatio", "resizeEstimate", "resizeDownloadBtn", "resizeUseBtn"]) {
+for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList", "hslChannel", "hslHue", "hslSaturation", "hslLightness", "curveGraph", "curveChannel", "layerPhotoVisible", "layerRetouchVisible", "layerStudioVisible", "retouchMode", "retouchBrush", "clearRetouch", "aiRemoveBackground", "aiMaskBrush", "aiMaskEraser", "aiMaskStop", "aiBrushSize", "aiClearMask", "aiRemoveObject", "aiUpscale", "aiProgress", "aiResultPreview", "aiDownloadResult", "aiOpenResult", "copyImageBtn", "draftStatus", "saveDraftBtn", "restoreDraftBtn", "deleteDraftBtn", "resizePreset", "resizeWidth", "resizeHeight", "resizeLockRatio", "resizeEstimate", "resizeDownloadBtn", "resizeUseBtn"]) {
   assert.ok(html.includes('id="' + featureId + '"'), "Missing Phase 1 control: " + featureId);
 }
 
@@ -40,6 +41,7 @@ for (const path of [
   "./assets/js/phase2.js",
   "./assets/js/phase3.js",
   "./assets/js/studio.js",
+  "./assets/js/draft.js",
   "./assets/js/resize.js",
   "./assets/js/pwa.js"
 ]) {
@@ -57,6 +59,11 @@ assert.ok(aiSource.includes("MAX_AI_SOURCE_PIXELS") && aiSource.includes("maskCa
 assert.ok(aiSource.includes("new DataTransfer()") && aiSource.includes('fileInput.dispatchEvent(new Event("change"'), "AI results must be reopenable in the main editor.");
 const resizeSource = readFileSync(resolve(root, "assets/js/resize.js"), "utf8");
 assert.ok(resizeSource.includes("MAX_RESIZE_PIXELS") && resizeSource.includes("6000000") && resizeSource.includes("4000000"), "Resize safety limit or AI-ready presets are missing.");
+const draftSource = readFileSync(resolve(root, "assets/js/draft.js"), "utf8");
+assert.ok(draftSource.includes("indexedDB.open") && draftSource.includes("AUTO_SAVE_DELAY") && draftSource.includes("createRecoveryBlob"), "Local IndexedDB draft recovery is not connected.");
+assert.ok(draftSource.includes("MAX_DRAFT_BYTES") && draftSource.includes("new DataTransfer()"), "Local draft storage bounds or restore flow are missing.");
+assert.ok(studioSource.includes("createRecoveryBlob:function") && studioSource.includes("buildCompositeCanvas(2560)"), "Studio must expose a capped flattened recovery snapshot.");
+assert.ok(html.includes("Separate layers, hidden layers and undo history are not preserved"), "Draft recovery limitations must be disclosed in the UI.");
 assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "Inline scripts should stay in external JS files.");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -93,6 +100,7 @@ for (const file of [
   "assets/js/phase2.js",
   "assets/js/phase3.js",
   "assets/js/studio.js",
+  "assets/js/draft.js",
   "assets/js/resize.js",
   "assets/js/pwa.js",
   "sw.js"
@@ -102,4 +110,4 @@ for (const file of [
 }
 
 console.log("SnapLab quality checks passed.");
-console.log("Checked " + required.length + " app files, " + ids.length + " HTML IDs, PWA manifest and 7 JavaScript files.");
+console.log("Checked " + required.length + " app files, " + ids.length + " HTML IDs, PWA manifest and 8 JavaScript files.");

@@ -24,6 +24,7 @@
 
 - **Resize & optimize:** set exact pixel dimensions, lock the aspect ratio, use 6 MP / 4 MP AI-ready presets, and download or reopen a flattened copy in the editor.
 - **Flexible export:** PNG, JPG and WEBP with output-dimension and quality controls, plus one-click PNG copy to the system clipboard on supported browsers.
+- **Local draft recovery:** automatic browser-local IndexedDB snapshots with manual save, restore and delete controls. Recovery is a flattened preview (up to 2560 px), not a layered project file or cloud backup.
 - **Installable PWA:** install on supported devices and reopen the cached app shell offline.
 - **Responsive interface:** layouts for desktop, tablet and mobile, with keyboard-accessible controls.
 
@@ -51,6 +52,7 @@ The first visit needs an internet connection so the service worker can cache the
 - SnapLab's application code does not upload selected photos to an app backend.
 - Export creates a new file; it does not overwrite the source image.
 - The service worker caches only static app-shell files (HTML, CSS, JavaScript, manifest and icon), not user photos.
+- Optional recovery snapshots are stored only in this browser's IndexedDB and are never sent to a SnapLab server. Browser storage can be cleared or evicted by the browser; do not treat it as a permanent backup.
 - The project does not require analytics, an account, or third-party API credentials.
 - AI tools fetch model files only after the user requests a tool; selected photo pixels stay in browser memory and are not uploaded to model hosts.
 - Resize & Optimize composes and encodes image copies locally using the Canvas API.
@@ -73,6 +75,7 @@ As with any hosted website, the hosting provider may process ordinary connection
 │       ├── phase2.js
 │       ├── phase3.js
 │       ├── studio.js
+│       ├── draft.js
 │       ├── resize.js
 │       └── pwa.js
 ├── docs/
@@ -95,7 +98,7 @@ The project has no npm build step or server-side runtime. Optional AI Studio imp
 npm test
 ```
 
-The checks verify required files, local asset references, manifest configuration, duplicate HTML IDs, PWA precache entries, AI tool wiring and JavaScript syntax. GitHub Actions runs the checks on pushes and pull requests. CodeQL performs scheduled and change-triggered static security analysis.
+The checks verify required files, local asset references, manifest configuration, duplicate HTML IDs, PWA precache entries, AI and local-draft wiring, and JavaScript syntax. GitHub Actions runs the checks on pushes and pull requests. CodeQL performs scheduled and change-triggered static security analysis.
 
 Advanced HSL/curve pixel processing is limited to images up to 16 megapixels to reduce the risk of excessive browser memory use. The three built-in layers have visibility and opacity controls; arbitrary layer creation and reordering are not included yet. Clone Stamp is a nearby-pixel copy tool, not a content-aware healing algorithm. AI model limits, licences and first-run download details are listed in [AI-MODELS.md](docs/AI-MODELS.md).
 

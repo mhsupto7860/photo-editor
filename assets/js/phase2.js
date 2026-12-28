@@ -7,6 +7,7 @@
   retouch.id="retouchOverlay";retouch.className="retouch-overlay";retouch.setAttribute("aria-label","Retouch layer");
   wrap.insertBefore(retouch,studio);
   const rctx=retouch.getContext("2d");
+  let retouchReady=false;
   const $toast=$("#toast");
   function toast(message){if(!$toast)return;$toast.textContent=message;$toast.classList.add("show");clearTimeout($toast._phase2Timer);$toast._phase2Timer=setTimeout(()=>$toast.classList.remove("show"),2600);}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -15,14 +16,18 @@
   const curveX=[0,64,128,192,255],identity=()=>curveX.slice();
   const hslFields=["hue","saturation","lightness"];
 
-  function updateCanvasSize(clearOnResize){
+  function updateCanvasSize(){
     if(!photo.width||!photo.height)return;
-    const changed=retouch.width!==photo.width||retouch.height!==photo.height;
-    if(changed){retouch.width=photo.width;retouch.height=photo.height;if(!clearOnResize)rctx.clearRect(0,0,retouch.width,retouch.height);}
+    if(retouchReady||mode!=="none"){
+      if(retouch.width!==photo.width||retouch.height!==photo.height){
+        retouch.width=photo.width;retouch.height=photo.height;retouchReady=true;
+      }
+    }
     retouch.style.left=photo.offsetLeft+"px";retouch.style.top=photo.offsetTop+"px";
     retouch.style.width=photo.getBoundingClientRect().width+"px";retouch.style.height=photo.getBoundingClientRect().height+"px";
   }
-  function clearRetouch(){rctx.clearRect(0,0,retouch.width,retouch.height);}
+  function clearRetouch(){if(retouchReady)rctx.clearRect(0,0,retouch.width,retouch.height);}
+  function releaseRetouch(){setMode("none");clearRetouch();retouch.width=1;retouch.height=1;retouchReady=false;updateCanvasSize();}
 
   // HSL mixer controls
   function syncHslControls(){
@@ -135,6 +140,7 @@
   function setMode(value){
     mode=value;retouch.classList.toggle("active",mode!=="none");
     if(mode!=="none"){
+      updateCanvasSize();
       $("#studioMode").value="none";$("#studioMode").dispatchEvent(new Event("change",{bubbles:true}));
       retouch.style.cursor=mode==="clone"?"copy":"cell";
       if(!$("#layerRetouchVisible").checked){$("#layerRetouchVisible").checked=true;$("#layerRetouchVisible").dispatchEvent(new Event("change"));}
@@ -153,16 +159,17 @@
   });
   function finish(){drawing=false;lastPoint=null;}
   retouch.addEventListener("pointerup",finish);retouch.addEventListener("pointercancel",finish);retouch.addEventListener("lostpointercapture",finish);
-  fileInput.addEventListener("change",()=>{clearRetouch();setMode("none");$("#retouchMode").value="none";setTimeout(()=>updateCanvasSize(true),180);});
-  $("#stage").addEventListener("drop",()=>{clearRetouch();setMode("none");$("#retouchMode").value="none";},true);
-  const resizeObserver=new ResizeObserver(()=>updateCanvasSize(false));resizeObserver.observe(photo);
-  const mutationObserver=new MutationObserver(()=>updateCanvasSize(false));mutationObserver.observe(photo,{attributes:true,attributeFilter:["width","height"]});
-  window.addEventListener("resize",()=>updateCanvasSize(false));
+  fileInput.addEventListener("change",()=>{releaseRetouch();$("#retouchMode").value="none";});
+  $("#stage").addEventListener("drop",()=>{releaseRetouch();$("#retouchMode").value="none";},true);
+  ["#resetBtn","#resetPanel"].forEach(selector=>$(selector).addEventListener("click",releaseRetouch));
+  const resizeObserver=new ResizeObserver(updateCanvasSize);resizeObserver.observe(photo);
+  const mutationObserver=new MutationObserver(updateCanvasSize);mutationObserver.observe(photo,{attributes:true,attributeFilter:["width","height"]});
+  window.addEventListener("resize",updateCanvasSize);
 
   function syncFromEditor(){
     advanced=window.SnapLabEditor.getAdvancedAdjustments();
     syncHslControls();drawCurve();
   }
   window.SnapLabPhase2={syncFromEditor,resetRetouch:clearRetouch,setRetouchMode:setMode};
-  syncFromEditor();updateCanvasSize(false);$("#retouchBrushVal").textContent=brush+" px";
+  syncFromEditor();updateCanvasSize();$("#retouchBrushVal").textContent=brush+" px";
 })();

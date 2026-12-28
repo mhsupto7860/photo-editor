@@ -26,6 +26,10 @@ const manifest = JSON.parse(readFileSync(resolve(root, "manifest.webmanifest"), 
 const serviceWorker = readFileSync(resolve(root, "sw.js"), "utf8");
 
 assert.match(html, /<title>SnapLab — Free Photo Editor<\/title>/);
+for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList"]) {
+  assert.ok(html.includes('id="' + featureId + '"'), "Missing Phase 1 control: " + featureId);
+}
+
 for (const path of [
   "./assets/css/styles.css",
   "./assets/js/editor.js",

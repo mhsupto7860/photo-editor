@@ -25,6 +25,10 @@ Use non-sensitive sample images. Test a small image and a larger image where dev
 - [ ] Apply vignette, grain and a frame.
 - [ ] Export PNG, JPG and WEBP; open each exported file.
 - [ ] Reload the page and confirm the editor starts in a clean state.
+- [ ] Toggle dark/light theme and confirm the preference survives a reload.
+- [ ] Apply edits, switch to Compare, verify the original is shown, then return to the edited preview.
+- [ ] Save a named custom preset, reload, apply it and delete it.
+- [ ] Open the keyboard help dialog; test B, D, 1–5 and confirm shortcuts do not fire while typing in a field.
 - [ ] On a supported browser, install the PWA and launch it from the home screen.
 - [ ] After the first successful cache, test the app shell while offline.
 - [ ] Confirm that selected photos are not uploaded by the application.

@@ -1,0 +1,25 @@
+{
+  "name": "SnapLab — Free Photo Editor",
+  "short_name": "SnapLab",
+  "description": "A private, free photo editor that works in your browser.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f5f8",
+  "theme_color": "#111827",
+  "categories": [
+    "photo",
+    "graphics",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

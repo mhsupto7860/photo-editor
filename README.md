@@ -20,7 +20,7 @@
 - **Tone Curves:** edit Master, Red, Green and Blue curves with draggable control points.
 - **Layer controls:** show/hide and change opacity for the base photo, retouch layer and Studio+ overlay.
 - **Retouch:** use a non-destructive Clone Stamp and retouch eraser on a separate overlay layer.
-- **Local AI Studio:** portrait background removal, brush-guided LaMa object removal and Real-ESRGAN 4× image upscaling. AI models download on demand and run in the browser.
+- **Local AI Studio:** portrait background removal, brush-guided LaMa object removal and Real-ESRGAN 4× image upscaling. Preview, download or reopen AI results in the main editor to continue editing; models download on demand and run in the browser.
 
 - **Resize & optimize:** set exact pixel dimensions, lock the aspect ratio, use 6 MP / 4 MP AI-ready presets, and download or reopen a flattened copy in the editor.
 - **Flexible export:** PNG, JPG and WEBP with output-dimension and quality controls.

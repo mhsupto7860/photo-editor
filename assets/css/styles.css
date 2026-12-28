@@ -94,6 +94,7 @@ html[data-theme="dark"] .layer-control{background:#111a29;border-color:var(--lin
 .ai-progress-wrap progress{width:100%;height:8px;accent-color:var(--accent)}
 .ai-status{padding:10px;border-radius:11px;background:var(--bg);color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
 .ai-result{display:grid;gap:10px}
+.ai-result>.ai-open-result{width:100%}
 .ai-result img{display:block;width:100%;max-height:280px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background-color:#f4f5f8;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
 .ai-mask-overlay{position:absolute;left:5px;top:5px;z-index:16;display:block;pointer-events:none;touch-action:none;opacity:.72;box-shadow:none!important;border-radius:0!important}
 .ai-mask-overlay.active{pointer-events:auto;cursor:crosshair}

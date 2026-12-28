@@ -50,6 +50,7 @@
     if(currentResultUrl)URL.revokeObjectURL(currentResultUrl);
     currentResultBlob=null;
     $("#aiDownloadResult").disabled=true;
+    $("#aiOpenResult").disabled=true;
     currentResultName=name||"snaplab-ai-result.png";
     canvasBlob(canvas,"image/png").then(blob=>{
       currentResultBlob=blob;currentResultUrl=URL.createObjectURL(blob);
@@ -57,7 +58,8 @@
       $("#aiResultMeta").textContent=meta||canvas.width+" × "+canvas.height+" px";
       $("#aiResult").hidden=false;
       $("#aiDownloadResult").disabled=false;
-      notify("AI result is ready. Preview it here or download the PNG.");
+      $("#aiOpenResult").disabled=false;
+      notify("AI result is ready. Preview, download it, or open it in the editor.");
     }).catch(error=>notify(error.message));
   }
   function hasInput(){return !!currentPhoto();}
@@ -363,9 +365,34 @@
     link.href=url;link.download=currentResultName;document.body.appendChild(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   });
+  $("#aiOpenResult").addEventListener("click",()=>{
+    if(!currentResultBlob)return;
+    if(currentResultBlob.size>35*1024*1024){
+      notify("This AI result is larger than the editor's 35 MB import limit. Download the PNG instead.");
+      return;
+    }
+    if(typeof File!=="function"||typeof DataTransfer!=="function"){
+      notify("This browser cannot reopen generated files automatically. Use Download result instead.");
+      return;
+    }
+    try{
+      const file=new File([currentResultBlob],currentResultName,{type:currentResultBlob.type||"image/png"});
+      const transfer=new DataTransfer();
+      transfer.items.add(file);
+      fileInput.files=transfer.files;
+      fileInput.dispatchEvent(new Event("change",{bubbles:true}));
+      const adjustTab=document.querySelector('.tool-tab[data-tab="adjust"]');
+      if(adjustTab)adjustTab.click();
+      notify("AI result opened in the main editor. Continue with adjustments, filters, crop or Studio+.");
+    }catch(error){
+      console.error("SnapLab AI result import:",error);
+      notify("Could not open the AI result in this browser. Download the PNG instead.");
+    }
+  });
   $("#aiDismissResult").addEventListener("click",()=>{
     $("#aiResult").hidden=true;$("#aiResultPreview").removeAttribute("src");
-    currentResultBlob=null;if(currentResultUrl)URL.revokeObjectURL(currentResultUrl);currentResultUrl=null;
+    currentResultBlob=null;$("#aiDownloadResult").disabled=true;$("#aiOpenResult").disabled=true;
+    if(currentResultUrl)URL.revokeObjectURL(currentResultUrl);currentResultUrl=null;
   });
 
   function resetMaskForNewPhoto(){

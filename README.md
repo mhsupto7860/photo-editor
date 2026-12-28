@@ -1,45 +1,92 @@
 # SnapLab — Free Photo Editor
 
-SnapLab is a responsive photo editor that runs entirely in your browser. No account, backend, API key, build step, or third-party JavaScript library is required.
+[![Quality checks](https://github.com/mhsupto7860/photo-editor/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/mhsupto7860/photo-editor/actions/workflows/quality.yml)
+[![GitHub Pages](https://img.shields.io/badge/demo-live-7457ef)](https://mhsupto7860.github.io/photo-editor/)
 
-## Editing features
+**A private, browser-based photo editor.** SnapLab provides useful photo-editing tools without an account, backend, subscription, or API key.
 
-- Open local JPG, PNG, WEBP and other browser-supported image formats (up to 35 MB)
-- Adjust brightness, contrast, saturation, warmth and blur
-- One-tap looks: Original, Vivid, Soft, Cinematic, Golden Hour, B&W, Vintage, Cool, Rose, Forest, Matte, Dramatic, Pastel and Noir
-- Crop with common aspect ratios or draw a freehand crop rectangle
-- Rotate and flip
-- Add text, captions, emoji stickers, choose caption position and background
-- Draw and erase freehand marks on a separate overlay layer
-- Add white, black, Polaroid and film-strip frames
-- Vignette and film-grain atmosphere effects
-- Undo/redo, reset, zoom and drag-and-drop image loading
-- Export as PNG, JPG or WEBP with output size and quality controls
+**Live app:** https://mhsupto7860.github.io/photo-editor/
 
-## Install and offline use
+## Features
 
-SnapLab is a Progressive Web App (PWA). On supported browsers, use **Install** in the top bar or the browser's install menu to add it to your device. On iPhone or iPad, use **Share → Add to Home Screen**.
+- **Adjustments:** brightness, contrast, saturation, warmth and blur.
+- **Looks:** Original, Vivid, Soft, Cinematic, Golden Hour, B&W, Vintage, Cool, Rose, Forest, Matte, Dramatic, Pastel and Noir.
+- **Crop & transform:** preset aspect ratios, freehand crop, rotate and flip.
+- **Text & stickers:** captions, emoji, text position, size, color and background.
+- **Studio tools:** freehand brush, eraser, drawing undo/redo, vignette, film grain and photo frames.
+- **Export:** PNG, JPG and WEBP with output-dimension and quality controls.
+- **Installable PWA:** add SnapLab to a supported device and reopen the editor offline after the app shell has been cached.
+- **Responsive UI:** desktop, tablet and mobile layouts; keyboard-accessible controls.
 
-After the app shell has loaded online once and the service worker has installed, the editor can reopen offline. The browser may need a short moment after the first visit to finish caching.
+## Quick start
 
-## Run locally
+No build step or package installation is required.
 
-Open `index.html` in a modern browser. There is no install or build command. Service-worker offline support requires HTTPS (GitHub Pages provides this) or localhost.
+1. Open the [live app](https://mhsupto7860.github.io/photo-editor/), or clone this repository.
+2. Open `index.html` in a modern browser.
+3. Select a photo or drag one onto the workspace.
+4. Edit it and export a new copy.
 
-## Publish with GitHub Pages
+For local offline/PWA testing, serve the folder from `localhost` rather than opening the file directly. Service workers require HTTPS or localhost.
 
-1. Open this repository on GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Choose branch **main** and folder **/(root)**, then click **Save**.
-5. Your published site is available at:
-   `https://mhsupto7860.github.io/photo-editor/`
+## Install on a device
+
+- **Desktop / Android:** open the app and use the **Install** button when your browser supports installation. The browser menu may also offer **Install app** or **Add to Home screen**.
+- **iPhone / iPad:** open the app in Safari, tap **Share**, then **Add to Home Screen**.
+
+The first visit needs an internet connection so the service worker can cache the app shell. Image files you choose are not cached by the service worker.
+
+## Project structure
+
+```text
+.
+├── index.html
+├── manifest.webmanifest
+├── sw.js
+├── icon.svg
+├── assets/
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       ├── editor.js
+│       ├── studio.js
+│       └── pwa.js
+├── docs/
+│   └── ARCHITECTURE.md
+├── scripts/
+│   └── check-project.mjs
+└── .github/
+    └── workflows/
+        └── quality.yml
+```
+
+## Quality checks
+
+The project has no runtime dependencies. With Node.js 20 or newer installed, run:
+
+```bash
+npm test
+```
+
+The check verifies required app files, local asset references, manifest JSON, duplicate HTML IDs, and JavaScript syntax. GitHub Actions runs the same check on pushes and pull requests.
 
 ## Privacy
 
-Photo editing and export run in the browser using the HTML Canvas API. Photos are not uploaded to a SnapLab server. The original file is not overwritten.
+- Images are processed in your browser with the Canvas API.
+- SnapLab does not upload your selected photos to an app server.
+- Export creates a new file and does not overwrite the original.
+- The service worker caches only the app shell (HTML, CSS, JavaScript, manifest and icon), not your photos.
 
-## Notes
+## Current limitations
 
-- Animated GIFs are opened as a browser image; editing/export uses the displayed frame.
-- AI background removal and generative AI are not included because this API-key-free version is designed to work without a backend.
+- AI background removal, generative image editing and cloud sync are not included; they require a model/service or backend and are not part of the no-API-key edition.
+- Animated GIF editing is limited to the frame displayed by the browser.
+- Very large images may be limited by available device memory.
+
+## Contributing
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Security reports should follow [SECURITY.md](SECURITY.md).
+
+## License
+
+No open-source license has been added to this repository yet. All rights remain with the repository owner unless a license is added.

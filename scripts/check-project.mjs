@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const required = [
+  "index.html",
+  "manifest.webmanifest",
+  "sw.js",
+  "icon.svg",
+  "assets/css/styles.css",
+  "assets/js/editor.js",
+  "assets/js/studio.js",
+  "assets/js/pwa.js"
+];
+
+for (const file of required) {
+  assert.ok(existsSync(resolve(root, file)), \`Missing required project file: \${file}\`);
+}
+
+const html = readFileSync(resolve(root, "index.html"), "utf8");
+const manifest = JSON.parse(readFileSync(resolve(root, "manifest.webmanifest"), "utf8"));
+const serviceWorker = readFileSync(resolve(root, "sw.js"), "utf8");
+
+assert.match(html, /<title>SnapLab — Free Photo Editor<\/title>/);
+for (const path of [
+  "./assets/css/styles.css",
+  "./assets/js/editor.js",
+  "./assets/js/studio.js",
+  "./assets/js/pwa.js"
+]) {
+  assert.ok(html.includes(path), \`HTML entry point is missing \${path}\`);
+  assert.ok(existsSync(resolve(root, path.slice(2))), \`Local asset not found: \${path}\`);
+}
+assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "Inline scripts should stay in external JS files.");
+
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicates)], [], "HTML element IDs must be unique.");
+
+assert.equal(manifest.name, "SnapLab — Free Photo Editor");
+assert.equal(manifest.display, "standalone");
+assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
+for (const icon of manifest.icons) {
+  const iconPath = icon.src.replace(/^\.\//, "");
+  assert.ok(existsSync(resolve(root, iconPath)), \`Manifest icon not found: \${icon.src}\`);
+}
+
+for (const asset of [
+  "./assets/css/styles.css",
+  "./assets/js/editor.js",
+  "./assets/js/studio.js",
+  "./assets/js/pwa.js",
+  "./manifest.webmanifest",
+  "./icon.svg"
+]) {
+  assert.ok(serviceWorker.includes(asset), \`PWA shell is missing \${asset}\`);
+}
+
+for (const file of [
+  "assets/js/editor.js",
+  "assets/js/studio.js",
+  "assets/js/pwa.js",
+  "sw.js"
+]) {
+  const result = spawnSync(process.execPath, ["--check", resolve(root, file)], { encoding: "utf8" });
+  assert.equal(result.status, 0, \`JavaScript syntax check failed for \${file}:\n\${result.stderr}\`);
+}
+
+console.log("SnapLab quality checks passed.");
+console.log(\`Checked \${required.length} app files, \${ids.length} unique HTML IDs, PWA manifest and 4 JavaScript files.\`);

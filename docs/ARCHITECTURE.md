@@ -1,0 +1,31 @@
+# Architecture
+
+SnapLab is a static, client-side photo editor. It intentionally has no backend, runtime package dependencies, or API credentials.
+
+## Entry point
+
+- `index.html` provides the semantic application shell and loads local assets.
+- `assets/css/styles.css` contains layout, controls, responsive breakpoints and accessibility styling.
+- `assets/js/editor.js` manages the base canvas, image loading, adjustments, presets, crop/transform, text and export.
+- `assets/js/studio.js` manages the Studio overlay: drawing, erasing, captions, stickers, crop selection, frame treatments and composite export.
+- `assets/js/pwa.js` handles the install prompt and service-worker registration.
+
+## Image flow
+
+1. The user selects or drops a local image.
+2. The browser decodes the file into an in-memory image object.
+3. The editor renders adjustments to an HTML canvas.
+4. Studio annotations and decorative overlays are composed locally for preview/export.
+5. Export creates a new PNG, JPG or WEBP download.
+
+The original input file is not modified. No image upload endpoint exists.
+
+## Offline behavior
+
+`sw.js` precaches the HTML entry point, local CSS/JavaScript, manifest and app icon. Navigation is network-first with a cached app-shell fallback; same-origin static resources use cache-first behavior. User-selected photos are blob/local data and are not added to the service-worker cache.
+
+The cache name is versioned. Activation removes older SnapLab shell caches only, not caches belonging to other applications on the same origin.
+
+## Quality gate
+
+`npm test` runs `scripts/check-project.mjs`. GitHub Actions executes the same checks on pushes and pull requests. The project has no third-party runtime dependencies.

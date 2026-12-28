@@ -1,10 +1,23 @@
-const CACHE_NAME = "snaplab-shell-v1";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "snaplab-shell-v2";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./assets/css/styles.css",
+  "./assets/js/editor.js",
+  "./assets/js/studio.js",
+  "./assets/js/pwa.js"
+];
+
+const scopeURL = self.registration.scope;
+const indexURL = new URL("./index.html", scopeURL).href;
+const shellURLs = APP_SHELL.map(path => new URL(path, scopeURL).href);
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(shellURLs))
       .then(() => self.skipWaiting())
   );
 });
@@ -12,7 +25,11 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key.startsWith("snaplab-shell-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -20,8 +37,10 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(scopeURL)) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
@@ -29,11 +48,11 @@ self.addEventListener("fetch", event => {
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+            caches.open(CACHE_NAME).then(cache => cache.put(indexURL, copy));
           }
           return response;
         })
-        .catch(() => caches.match("./index.html").then(cached => cached || Response.error()))
+        .catch(() => caches.match(indexURL).then(cached => cached || Response.error()))
     );
     return;
   }

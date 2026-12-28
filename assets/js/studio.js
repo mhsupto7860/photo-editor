@@ -90,7 +90,7 @@
     merged.toBlob(blob=>{
       if(!blob){tell("Export failed. Try PNG or a smaller image size.");return;}
       const url=URL.createObjectURL(blob),a=document.createElement("a");
-      const base=(qs("#fileInfo").textContent||"snaplab-photo").replace(/\\.[^/.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-");
+      const base=(qs("#fileInfo").textContent||"snaplab-photo").replace(/\.[^/.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-");
       a.href=url;
       a.download=base+"-snaplab."+(mime==="image/jpeg"?"jpg":mime==="image/webp"?"webp":"png");
       document.body.appendChild(a);a.click();a.remove();

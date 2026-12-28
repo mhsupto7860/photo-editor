@@ -12,7 +12,7 @@
   const saveButton=$("#saveDraftBtn"),deleteButton=$("#deleteDraftBtn");
   if(!photo||!fileInput||!status||!restoreButton||!saveButton||!deleteButton)return;
 
-  let dbPromise=null,timer=null,revision=0,saving=false,queued=false,restoring=false;
+  let dbPromise=null,timer=null,revision=0,saving=false,queued=false,restoring=false,deleting=false;
   let currentRecord=null;
   function setStatus(message){status.textContent=message;}
   function openDb(){
@@ -86,14 +86,14 @@
     return true;
   }
   function requestSave(){
-    if(restoring||!canSave())return;
+    if(restoring||deleting||!canSave())return;
     revision++;
     clearTimeout(timer);
     setStatus("Auto-saving a recovery snapshot on this device…");
     timer=setTimeout(()=>saveDraft(false),AUTO_SAVE_DELAY);
   }
   async function saveDraft(manual){
-    if(restoring||!canSave())return;
+    if(restoring||deleting||!canSave())return;
     clearTimeout(timer);
     if(saving){queued=true;return;}
     saving=true;
@@ -107,7 +107,8 @@
       const record={
         id:RECORD_KEY,blob,
         name:$("#fileInfo")?.textContent||"snaplab-photo",
-        width:photo.width,height:photo.height,savedAt:Date.now(),
+        width:Math.max(1,Math.round(photo.width*Math.min(1,2560/Math.max(photo.width,photo.height)))),
+        height:Math.max(1,Math.round(photo.height*Math.min(1,2560/Math.max(photo.width,photo.height)))),savedAt:Date.now(),
         format:blob.type||"image/webp"
       };
       await writeDraft(record);
@@ -122,7 +123,7 @@
       setStatus((error&&error.message)||"Could not save a local recovery draft. Check this browser's available storage.");
     }finally{
       saving=false;
-      if(queued){queued=false;requestSave();}
+      if(queued&&!deleting){queued=false;requestSave();}
     }
   }
   async function restoreDraft(){
@@ -153,14 +154,17 @@
     }
   }
   async function deleteSavedDraft(){
+    deleting=true;
+    revision++;
+    queued=false;
+    clearTimeout(timer);
     try{
-      clearTimeout(timer);
       await removeDraft();
       setRecord(null);
       setStatus("Local recovery draft deleted from this browser.");
     }catch(error){
       setStatus((error&&error.message)||"Could not delete the local draft.");
-    }
+    }finally{deleting=false;}
   }
 
   saveButton.addEventListener("click",()=>{

@@ -37,6 +37,7 @@
   function finishProgress(){const box=$("#aiProgressWrap");if(box)box.hidden=true;}
   function currentPhoto(){
     if(!photo.width||!photo.height){notify("Choose a photo in the main editor first.");return null;}
+    if(photo.hidden||$("#compareBtn")?.getAttribute("aria-pressed")==="true"){notify("Return to the edited preview before using AI tools.");return null;}
     if(photo.style.visibility==="hidden"){notify("Turn the Base photo layer back on in Advanced before using AI.");return null;}
     return photo;
   }
@@ -47,6 +48,8 @@
   }
   function displayResult(canvas,name,meta){
     if(currentResultUrl)URL.revokeObjectURL(currentResultUrl);
+    currentResultBlob=null;
+    $("#aiDownloadResult").disabled=true;
     currentResultName=name||"snaplab-ai-result.png";
     canvasBlob(canvas,"image/png").then(blob=>{
       currentResultBlob=blob;currentResultUrl=URL.createObjectURL(blob);
@@ -259,10 +262,16 @@
     const ort=await loadOrt(),session=await loadLamaSession();
     progress("Preparing 512 × 512 image and mask…",0,false);
     const inputCanvas=document.createElement("canvas");inputCanvas.width=512;inputCanvas.height=512;
-    const inputContext=inputCanvas.getContext("2d",{willReadFrequently:true});inputContext.drawImage(source,0,0,512,512);
+    const fit=Math.min(512/source.width,512/source.height);
+    const fittedWidth=Math.max(1,Math.round(source.width*fit)),fittedHeight=Math.max(1,Math.round(source.height*fit));
+    const offsetX=Math.floor((512-fittedWidth)/2),offsetY=Math.floor((512-fittedHeight)/2);
+    const inputContext=inputCanvas.getContext("2d",{willReadFrequently:true});
+    inputContext.fillStyle="#000";inputContext.fillRect(0,0,512,512);
+    inputContext.drawImage(source,0,0,source.width,source.height,offsetX,offsetY,fittedWidth,fittedHeight);
     const imageData=inputContext.getImageData(0,0,512,512).data;
     const maskSmall=document.createElement("canvas");maskSmall.width=512;maskSmall.height=512;
-    const mctx=maskSmall.getContext("2d",{willReadFrequently:true});mctx.drawImage(maskCanvas,0,0,512,512);
+    const mctx=maskSmall.getContext("2d",{willReadFrequently:true});
+    mctx.drawImage(maskCanvas,0,0,maskCanvas.width,maskCanvas.height,offsetX,offsetY,fittedWidth,fittedHeight);
     const smallMask=mctx.getImageData(0,0,512,512).data;
     const plane=512*512,tensorData=new Float32Array(plane*4);
     for(let i=0;i<plane;i++){
@@ -286,7 +295,7 @@
     }
     outCtx.putImageData(outImage,0,0);
     const generated=document.createElement("canvas");generated.width=source.width;generated.height=source.height;
-    generated.getContext("2d").drawImage(outCanvas,0,0,source.width,source.height);
+    generated.getContext("2d").drawImage(outCanvas,offsetX,offsetY,fittedWidth,fittedHeight,0,0,source.width,source.height);
     const hardMask=document.createElement("canvas");hardMask.width=source.width;hardMask.height=source.height;
     const hardContext=hardMask.getContext("2d",{willReadFrequently:true});
     const binary=hardContext.createImageData(source.width,source.height);
@@ -367,11 +376,15 @@
   const compareButton=$("#compareBtn");
   if(compareButton)new MutationObserver(syncMaskCanvas).observe(compareButton,{attributes:true,attributeFilter:["aria-pressed"]});
   const aiTab=document.querySelector('.tool-tab[data-tab="ai"]');
-  aiTab?.addEventListener("click",()=>{
-    const retouchMode=$("#retouchMode");
-    if(retouchMode)retouchMode.value="none";
-    window.SnapLabPhase2?.setRetouchMode("none");
-  });
+  document.querySelectorAll(".tool-tab").forEach(tab=>tab.addEventListener("click",()=>{
+    if(tab.dataset.tab==="ai"){
+      const retouchMode=$("#retouchMode");
+      if(retouchMode)retouchMode.value="none";
+      window.SnapLabPhase2?.setRetouchMode("none");
+    }else if(maskMode!=="none"){
+      setMaskMode("none");
+    }
+  }));
   const mutationObserver=new MutationObserver(syncMaskCanvas);
   mutationObserver.observe(photo,{attributes:true,attributeFilter:["width","height"]});
   const resizeObserver=new ResizeObserver(syncMaskCanvas);resizeObserver.observe(photo);

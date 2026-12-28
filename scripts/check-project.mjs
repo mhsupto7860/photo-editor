@@ -17,7 +17,7 @@ const required = [
 ];
 
 for (const file of required) {
-  assert.ok(existsSync(resolve(root, file)), \`Missing required project file: \${file}\`);
+  assert.ok(existsSync(resolve(root, file)), "Missing required project file: " + file);
 }
 
 const html = readFileSync(resolve(root, "index.html"), "utf8");
@@ -31,8 +31,8 @@ for (const path of [
   "./assets/js/studio.js",
   "./assets/js/pwa.js"
 ]) {
-  assert.ok(html.includes(path), \`HTML entry point is missing \${path}\`);
-  assert.ok(existsSync(resolve(root, path.slice(2))), \`Local asset not found: \${path}\`);
+  assert.ok(html.includes(path), "HTML entry point is missing " + path);
+  assert.ok(existsSync(resolve(root, path.slice(2))), "Local asset not found: " + path);
 }
 assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "Inline scripts should stay in external JS files.");
 
@@ -45,7 +45,7 @@ assert.equal(manifest.display, "standalone");
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
 for (const icon of manifest.icons) {
   const iconPath = icon.src.replace(/^\.\//, "");
-  assert.ok(existsSync(resolve(root, iconPath)), \`Manifest icon not found: \${icon.src}\`);
+  assert.ok(existsSync(resolve(root, iconPath)), "Manifest icon not found: " + icon.src);
 }
 
 for (const asset of [
@@ -56,7 +56,7 @@ for (const asset of [
   "./manifest.webmanifest",
   "./icon.svg"
 ]) {
-  assert.ok(serviceWorker.includes(asset), \`PWA shell is missing \${asset}\`);
+  assert.ok(serviceWorker.includes(asset), "PWA shell is missing " + asset);
 }
 
 for (const file of [
@@ -66,8 +66,8 @@ for (const file of [
   "sw.js"
 ]) {
   const result = spawnSync(process.execPath, ["--check", resolve(root, file)], { encoding: "utf8" });
-  assert.equal(result.status, 0, \`JavaScript syntax check failed for \${file}:\n\${result.stderr}\`);
+  assert.equal(result.status, 0, "JavaScript syntax check failed for " + file + ":\n" + result.stderr);
 }
 
 console.log("SnapLab quality checks passed.");
-console.log(\`Checked \${required.length} app files, \${ids.length} unique HTML IDs, PWA manifest and 4 JavaScript files.\`);
+console.log("Checked " + required.length + " app files, " + ids.length + " HTML IDs, PWA manifest and 4 JavaScript files.");

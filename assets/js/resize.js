@@ -59,12 +59,12 @@
   widthInput.addEventListener("input",()=>{
     const width=Number(widthInput.value);
     if(lockInput.checked&&validNumber(width))heightInput.value=String(rounded(width/aspectRatio));
-    presetInput.value="original";updateEstimate();
+    presetInput.value="custom";updateEstimate();
   });
   heightInput.addEventListener("input",()=>{
     const height=Number(heightInput.value);
     if(lockInput.checked&&validNumber(height))widthInput.value=String(rounded(height*aspectRatio));
-    presetInput.value="original";updateEstimate();
+    presetInput.value="custom";updateEstimate();
   });
   lockInput.addEventListener("change",()=>{
     if(lockInput.checked){const width=Number(widthInput.value);if(validNumber(width))heightInput.value=String(rounded(width/aspectRatio));}
@@ -114,6 +114,7 @@
   async function run(action){
     if(busy)return;
     busy=true;updateEstimate();
+    let finalStatus="";
     try{
       const blob=await createResizedBlob(),actualMime=blob.type||selectedMime();
       const filename=safeName()+"-resized."+extension(actualMime);
@@ -121,18 +122,22 @@
         const url=URL.createObjectURL(blob),anchor=document.createElement("a");
         anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();
         setTimeout(()=>URL.revokeObjectURL(url),1500);
-        setInfo("Downloaded "+widthInput.value+" × "+heightInput.value+" px resized copy.");return;
+        finalStatus="Downloaded "+widthInput.value+" × "+heightInput.value+" px resized copy.";
+      }else{
+        if(typeof DataTransfer!=="function")throw new Error("This browser cannot reopen a generated image automatically. Download the resized copy instead.");
+        if(blob.size>MAX_IMPORT_BYTES)throw new Error("This file is larger than the editor's 35 MB import limit. Choose JPG / WEBP or reduce the dimensions.");
+        const file=new File([blob],filename,{type:actualMime}),transfer=new DataTransfer();
+        transfer.items.add(file);fileInput.files=transfer.files;
+        fileInput.dispatchEvent(new Event("change",{bubbles:true}));
+        const aiTab=$('.tool-tab[data-tab="ai"]');if(aiTab)aiTab.click();
+        finalStatus="Resized copy opened in the editor. AI Studio is ready; choose the tool that matches your image.";
       }
-      if(typeof DataTransfer!=="function")throw new Error("This browser cannot reopen a generated image automatically. Download the resized copy instead.");
-      if(blob.size>MAX_IMPORT_BYTES)throw new Error("This file is larger than the editor's 35 MB import limit. Choose JPG / WEBP or reduce the dimensions.");
-      const file=new File([blob],filename,{type:actualMime}),transfer=new DataTransfer();
-      transfer.items.add(file);fileInput.files=transfer.files;
-      fileInput.dispatchEvent(new Event("change",{bubbles:true}));
-      const aiTab=$('.tool-tab[data-tab="ai"]');if(aiTab)aiTab.click();
-      setInfo("Resized copy opened in the editor. AI Studio is ready; choose the tool that matches your image.");
     }catch(error){
-      setInfo(error&&error.message?error.message:"Could not create the resized copy.");
-    }finally{busy=false;updateEstimate();}
+      finalStatus=error&&error.message?error.message:"Could not create the resized copy.";
+    }finally{
+      busy=false;updateEstimate();
+      if(finalStatus)setInfo(finalStatus);
+    }
   }
   downloadButton.addEventListener("click",()=>run("download"));
   useButton.addEventListener("click",()=>run("use"));

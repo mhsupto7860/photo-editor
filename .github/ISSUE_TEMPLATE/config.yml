@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Open the live SnapLab app
+    url: https://mhsupto7860.github.io/photo-editor/
+    about: Try the current hosted version before reporting an issue.

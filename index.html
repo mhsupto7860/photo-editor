@@ -47,6 +47,7 @@
       <button class="tool-tab" data-tab="crop"><span class="ico">▧</span> Crop & rotate</button>
       <button class="tool-tab" data-tab="text"><span class="ico">T</span> Text & stickers</button>
       <button class="tool-tab" data-tab="studio"><span class="ico">✦</span> Studio+</button>
+      <button class="tool-tab" data-tab="advanced"><span class="ico">◉</span> Advanced</button>
     </nav>
     <div class="side-tip"><strong>✦ Made for your moments</strong>Your photos stay on your device. SnapLab edits locally in your browser — no upload, account or API key needed.</div>
   </aside>
@@ -153,6 +154,52 @@
       <div class="studio-control"><label for="studioQuality">JPG / WEBP quality</label><input class="range" type="range" id="studioQuality" min="50" max="100" value="90"><output id="studioQualityVal">90%</output></div>
       <div class="studio-note">Export includes your drawings, captions, stickers, effects and frame. Photos remain on your device.</div>
     </section>
+    <section class="control-panel" data-panel="advanced">
+      <div class="text-help">Fine-tune individual color ranges, shape tonal curves, manage the built-in layers and retouch small areas — all locally in your browser.</div>
+      <div class="advanced-section">
+        <div class="advanced-section-title"><strong>HSL Color Mixer</strong><span>Target one color family</span></div>
+        <div class="studio-control"><label for="hslChannel">Color range</label><select class="select" id="hslChannel">
+          <option value="red">Red</option><option value="orange" selected>Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="aqua">Aqua</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="magenta">Magenta</option>
+        </select></div>
+        <div class="slider-block"><div class="control-row"><label for="hslHue">Hue shift</label><output id="hslHueVal">0°</output></div><input class="range" id="hslHue" type="range" min="-60" max="60" value="0"></div>
+        <div class="slider-block"><div class="control-row"><label for="hslSaturation">Saturation</label><output id="hslSaturationVal">0</output></div><input class="range" id="hslSaturation" type="range" min="-100" max="100" value="0"></div>
+        <div class="slider-block"><div class="control-row"><label for="hslLightness">Lightness</label><output id="hslLightnessVal">0</output></div><input class="range" id="hslLightness" type="range" min="-100" max="100" value="0"></div>
+        <button class="btn" id="resetHsl" type="button">Reset HSL mixer</button>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="advanced-section">
+        <div class="advanced-section-title"><strong>Tone Curves</strong><span>Drag the three middle points</span></div>
+        <div class="studio-control"><label for="curveChannel">Curve channel</label><select class="select" id="curveChannel"><option value="master">Master / RGB</option><option value="red">Red</option><option value="green">Green</option><option value="blue">Blue</option></select></div>
+        <canvas id="curveGraph" width="280" height="240" role="img" aria-label="Tone curve graph. Drag an interior control point up or down to change the curve."></canvas>
+        <div class="curve-hints"><span>Shadows</span><span>Midtones</span><span>Highlights</span></div>
+        <div class="studio-buttons"><button class="btn" id="resetCurve">Reset channel</button><button class="btn" id="resetAllCurves">Reset all curves</button></div>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="advanced-section">
+        <div class="advanced-section-title"><strong>Layer Controls</strong><span>Visibility and opacity</span></div>
+        <div class="layer-control">
+          <label><input type="checkbox" id="layerPhotoVisible" checked> <span>Base photo</span></label>
+          <div class="layer-opacity"><input class="range" id="layerPhotoOpacity" type="range" min="0" max="100" value="100"><output id="layerPhotoOpacityVal">100%</output></div>
+        </div>
+        <div class="layer-control">
+          <label><input type="checkbox" id="layerRetouchVisible" checked> <span>Retouch layer</span></label>
+          <div class="layer-opacity"><input class="range" id="layerRetouchOpacity" type="range" min="0" max="100" value="100"><output id="layerRetouchOpacityVal">100%</output></div>
+        </div>
+        <div class="layer-control">
+          <label><input type="checkbox" id="layerStudioVisible" checked> <span>Studio marks & captions</span></label>
+          <div class="layer-opacity"><input class="range" id="layerStudioOpacity" type="range" min="0" max="100" value="100"><output id="layerStudioOpacityVal">100%</output></div>
+        </div>
+        <p class="text-help">The base photo, retouch marks and Studio+ overlay can be shown, hidden and faded independently.</p>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="advanced-section">
+        <div class="advanced-section-title"><strong>Clone Stamp Retouch</strong><span>Remove small distractions</span></div>
+        <div class="studio-control"><label for="retouchMode">Retouch tool</label><select class="select" id="retouchMode"><option value="none">Pointer / preview</option><option value="clone">Clone stamp</option><option value="erase">Erase retouch marks</option></select></div>
+        <div class="slider-block"><div class="control-row"><label for="retouchBrush">Brush size</label><output id="retouchBrushVal">32 px</output></div><input class="range" id="retouchBrush" type="range" min="6" max="120" value="32"></div>
+        <div class="text-help">Clone Stamp copies pixels from a nearby fixed offset on the current photo. Use the eraser to remove retouch marks. For best results, work at 100% zoom.</div>
+        <button class="btn" id="clearRetouch" type="button">Clear retouch layer</button>
+      </div>
+    </section>
     <div class="export-box">
       <strong>Ready to save?</strong>
       <div class="export-row"><select class="select" id="exportFormat" aria-label="Export format"><option value="image/png">PNG · Best quality</option><option value="image/jpeg">JPG · Smaller file</option><option value="image/webp">WEBP · Modern</option></select></div>
@@ -185,6 +232,7 @@
 
 <script src="./assets/js/editor.js"></script>
 <script src="./assets/js/phase1.js"></script>
+<script src="./assets/js/phase2.js"></script>
 <script src="./assets/js/studio.js"></script>
 <script src="./assets/js/pwa.js"></script>
 </body>

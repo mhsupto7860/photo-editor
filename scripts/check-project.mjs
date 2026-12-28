@@ -13,6 +13,7 @@ const required = [
   "assets/css/styles.css",
   "assets/js/editor.js",
   "assets/js/phase1.js",
+  "assets/js/phase2.js",
   "assets/js/studio.js",
   "assets/js/pwa.js"
 ];
@@ -34,6 +35,7 @@ for (const path of [
   "./assets/css/styles.css",
   "./assets/js/editor.js",
   "./assets/js/phase1.js",
+  "./assets/js/phase2.js",
   "./assets/js/studio.js",
   "./assets/js/pwa.js"
 ]) {
@@ -59,6 +61,7 @@ for (const asset of [
   "./assets/css/styles.css",
   "./assets/js/editor.js",
   "./assets/js/phase1.js",
+  "./assets/js/phase2.js",
   "./assets/js/studio.js",
   "./assets/js/pwa.js",
   "./manifest.webmanifest",
@@ -70,6 +73,7 @@ for (const asset of [
 for (const file of [
   "assets/js/editor.js",
   "assets/js/phase1.js",
+  "assets/js/phase2.js",
   "assets/js/studio.js",
   "assets/js/pwa.js",
   "sw.js"

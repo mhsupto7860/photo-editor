@@ -77,3 +77,26 @@ html[data-theme="dark"] .skip-link{background:#1b2638;color:#fff}
 .layer-opacity output{min-width:36px;text-align:right;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 html[data-theme="dark"] .advanced-section-title span{color:#9ba9bc}
 html[data-theme="dark"] .layer-control{background:#111a29;border-color:var(--line)}
+
+/* Phase 3: optional local AI studio. */
+.ai-intro{display:grid;gap:7px}
+.ai-intro p,.ai-tool-card p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.ai-local-badge{justify-self:start;padding:6px 9px;border-radius:99px;background:#eaf8f2;color:#188461;font-size:10px;font-weight:800}
+.ai-tool-card{display:grid;gap:10px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ai-tool-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ai-tool-heading strong{font-size:12px}
+.ai-size{font-size:9px;color:var(--muted);white-space:nowrap}
+.ai-tool-card>.btn{width:100%}
+.ai-mask-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ai-mask-tools .btn{padding:9px 5px}
+.ai-mask-tools .btn[aria-pressed="true"]{background:var(--soft);border-color:#c9c0ff;color:var(--accent)}
+.ai-progress-wrap{display:grid;gap:6px;padding:10px;border-radius:12px;background:var(--bg)}
+.ai-progress-wrap progress{width:100%;height:8px;accent-color:var(--accent)}
+.ai-status{padding:10px;border-radius:11px;background:var(--bg);color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.ai-result{display:grid;gap:10px}
+.ai-result img{display:block;width:100%;max-height:280px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background-color:#f4f5f8;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.ai-mask-overlay{position:absolute;left:5px;top:5px;z-index:16;display:block;pointer-events:none;touch-action:none;opacity:.72;box-shadow:none!important;border-radius:0!important}
+.ai-mask-overlay.active{pointer-events:auto;cursor:crosshair}
+html[data-theme="dark"] .ai-local-badge{background:#12352e;color:#88dfbd}
+html[data-theme="dark"] .ai-progress-wrap,html[data-theme="dark"] .ai-status{background:#111a29}
+@media(max-width:720px){.ai-tool-card{padding:11px}.ai-tool-heading{align-items:flex-start}}

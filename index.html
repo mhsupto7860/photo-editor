@@ -48,6 +48,7 @@
       <button class="tool-tab" data-tab="text"><span class="ico">T</span> Text & stickers</button>
       <button class="tool-tab" data-tab="studio"><span class="ico">✦</span> Studio+</button>
       <button class="tool-tab" data-tab="advanced"><span class="ico">◉</span> Advanced</button>
+      <button class="tool-tab" data-tab="ai"><span class="ico">✧</span> AI Studio</button>
     </nav>
     <div class="side-tip"><strong>✦ Made for your moments</strong>Your photos stay on your device. SnapLab edits locally in your browser — no upload, account or API key needed.</div>
   </aside>
@@ -200,6 +201,55 @@
         <button class="btn" id="clearRetouch" type="button">Clear retouch layer</button>
       </div>
     </section>
+    <section class="control-panel" data-panel="ai">
+      <div class="ai-intro">
+        <span class="ai-local-badge">✦ Runs on this device</span>
+        <p>AI models download only when you start a tool. Your photo pixels stay in this browser; only model files are fetched from their publishers.</p>
+      </div>
+      <div class="ai-tool-card">
+        <div class="ai-tool-heading"><strong>Background Remover</strong><span class="ai-size">≈ 6.6 MB model</span></div>
+        <p>Remove the background from portraits and people. Export as a transparent PNG.</p>
+        <button class="btn primary" id="aiRemoveBackground" type="button">✧ Remove background</button>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="ai-tool-card">
+        <div class="ai-tool-heading"><strong>Object Remover</strong><span class="ai-size">≈ 62 MB model</span></div>
+        <p>Paint over an unwanted object, then let LaMa fill the marked area. Works best for small distractions and clear surrounding textures.</p>
+        <div class="ai-mask-tools">
+          <button class="btn" id="aiMaskBrush" type="button" aria-pressed="false">Brush</button>
+          <button class="btn" id="aiMaskEraser" type="button" aria-pressed="false">Eraser</button>
+          <button class="btn" id="aiMaskStop" type="button" aria-pressed="true">Preview</button>
+        </div>
+        <div class="slider-block">
+          <div class="control-row"><label for="aiBrushSize">Selection brush</label><output id="aiBrushSizeVal">32 px</output></div>
+          <input class="range" id="aiBrushSize" type="range" min="6" max="110" value="32">
+        </div>
+        <div class="studio-buttons">
+          <button class="btn" id="aiClearMask" type="button">Clear selection</button>
+          <button class="btn primary" id="aiRemoveObject" type="button">Remove marked object</button>
+        </div>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="ai-tool-card">
+        <div class="ai-tool-heading"><strong>AI Image Upscaler</strong><span class="ai-size">≈ 2.4–4.9 MB model</span></div>
+        <p>Enhance detail and enlarge the current edited image by 4×. For memory safety, the input is downscaled to a maximum 512 px on its longest side.</p>
+        <button class="btn primary" id="aiUpscale" type="button">↗ Upscale image 4×</button>
+      </div>
+      <div class="ai-progress-wrap" id="aiProgressWrap" hidden>
+        <div class="control-row"><label id="aiProgressLabel">Preparing AI model…</label><output id="aiProgressValue">0%</output></div>
+        <progress id="aiProgress" max="100" value="0"></progress>
+      </div>
+      <div class="ai-status" id="aiStatus" role="status" aria-live="polite">Choose an AI tool to begin. Model downloads happen only after you press its button.</div>
+      <div class="ai-result" id="aiResult" hidden>
+        <div class="ai-tool-heading"><strong>AI Result</strong><span id="aiResultMeta" class="ai-size"></span></div>
+        <img id="aiResultPreview" alt="Preview of the locally processed image">
+        <div class="studio-buttons">
+          <button class="btn" id="aiDownloadResult" type="button">↓ Download result</button>
+          <button class="btn" id="aiDismissResult" type="button">Dismiss preview</button>
+        </div>
+      </div>
+      <p class="text-help">First-time model downloads require internet access and may use significant memory. AI tools are optional; model availability and speed depend on your device and browser. Processed photos are not uploaded.</p>
+    </section>
     <div class="export-box">
       <strong>Ready to save?</strong>
       <div class="export-row"><select class="select" id="exportFormat" aria-label="Export format"><option value="image/png">PNG · Best quality</option><option value="image/jpeg">JPG · Smaller file</option><option value="image/webp">WEBP · Modern</option></select></div>
@@ -233,6 +283,7 @@
 <script src="./assets/js/editor.js"></script>
 <script src="./assets/js/phase1.js"></script>
 <script src="./assets/js/phase2.js"></script>
+<script src="./assets/js/phase3.js"></script>
 <script src="./assets/js/studio.js"></script>
 <script src="./assets/js/pwa.js"></script>
 </body>

@@ -14,6 +14,7 @@ const required = [
   "assets/js/editor.js",
   "assets/js/phase1.js",
   "assets/js/phase2.js",
+  "assets/js/phase3.js",
   "assets/js/studio.js",
   "assets/js/pwa.js"
 ];
@@ -27,7 +28,7 @@ const manifest = JSON.parse(readFileSync(resolve(root, "manifest.webmanifest"), 
 const serviceWorker = readFileSync(resolve(root, "sw.js"), "utf8");
 
 assert.match(html, /<title>SnapLab — Free Photo Editor<\/title>/);
-for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList", "hslChannel", "hslHue", "hslSaturation", "hslLightness", "curveGraph", "curveChannel", "layerPhotoVisible", "layerRetouchVisible", "layerStudioVisible", "retouchMode", "retouchBrush", "clearRetouch"]) {
+for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList", "hslChannel", "hslHue", "hslSaturation", "hslLightness", "curveGraph", "curveChannel", "layerPhotoVisible", "layerRetouchVisible", "layerStudioVisible", "retouchMode", "retouchBrush", "clearRetouch", "aiRemoveBackground", "aiMaskBrush", "aiMaskEraser", "aiMaskStop", "aiBrushSize", "aiClearMask", "aiRemoveObject", "aiUpscale", "aiProgress", "aiResultPreview", "aiDownloadResult"]) {
   assert.ok(html.includes('id="' + featureId + '"'), "Missing Phase 1 control: " + featureId);
 }
 
@@ -36,6 +37,7 @@ for (const path of [
   "./assets/js/editor.js",
   "./assets/js/phase1.js",
   "./assets/js/phase2.js",
+  "./assets/js/phase3.js",
   "./assets/js/studio.js",
   "./assets/js/pwa.js"
 ]) {
@@ -44,6 +46,9 @@ for (const path of [
 }
 assert.ok(readFileSync(resolve(root, "assets/js/editor.js"), "utf8").includes("applyAdvancedAdjustments(ctx,w,h,state.advanced)"), "Advanced color pipeline is not connected to the editor.");
 assert.ok(readFileSync(resolve(root, "assets/js/studio.js"), "utf8").includes('qs("#retouchOverlay")'), "Studio export must include the retouch layer.");
+const aiSource = readFileSync(resolve(root, "assets/js/phase3.js"), "utf8");
+assert.ok(aiSource.includes("Xenova/modnet") && aiSource.includes("lama_512_int8.onnx") && aiSource.includes("model_fp16.onnx"), "AI model providers are not configured.");
+assert.ok(aiSource.includes("AI image processing stays in this browser") && aiSource.includes("SHA-256"), "AI privacy/integrity checks are missing.");
 assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "Inline scripts should stay in external JS files.");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -64,6 +69,7 @@ for (const asset of [
   "./assets/js/editor.js",
   "./assets/js/phase1.js",
   "./assets/js/phase2.js",
+  "./assets/js/phase3.js",
   "./assets/js/studio.js",
   "./assets/js/pwa.js",
   "./manifest.webmanifest",
@@ -76,6 +82,7 @@ for (const file of [
   "assets/js/editor.js",
   "assets/js/phase1.js",
   "assets/js/phase2.js",
+  "assets/js/phase3.js",
   "assets/js/studio.js",
   "assets/js/pwa.js",
   "sw.js"

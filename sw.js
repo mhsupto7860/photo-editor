@@ -1,4 +1,4 @@
-const CACHE_NAME = "snaplab-shell-v4";
+const CACHE_NAME = "snaplab-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "./assets/js/editor.js",
   "./assets/js/phase1.js",
   "./assets/js/phase2.js",
+  "./assets/js/phase3.js",
   "./assets/js/studio.js",
   "./assets/js/pwa.js"
 ];

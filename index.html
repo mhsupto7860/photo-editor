@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>SnapLab — Free Photo Editor</title>
+<meta name="description" content="A free, private, browser-based photo editor. Edit, filter, crop and export your photos without an account or API key.">
+<style>
+:root{--bg:#f4f5f8;--panel:#fff;--ink:#18202d;--muted:#778196;--line:#e8ebf1;--dark:#151b28;--accent:#7457ef;--accent2:#967cf8;--soft:#f1edff;--green:#1d9a70;--shadow:0 12px 35px rgba(26,32,48,.07);--radius:18px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:20}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,#9278ff,#6448df);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;box-shadow:0 7px 18px #7457ef38}.brand-name{font-size:17px;font-weight:800;letter-spacing:-.45px}.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}.top-actions{display:flex;align-items:center;gap:9px}.privacy{font-size:11px;color:#188461;background:#eaf8f2;padding:8px 11px;border-radius:99px;font-weight:700;margin-right:10px}.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 13px;font-weight:700;font-size:12px;color:#465064;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.18s}.btn:hover{border-color:#c9c0ff;color:var(--accent);transform:translateY(-1px)}.btn:disabled{opacity:.38;cursor:not-allowed;transform:none}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 6px 15px #7457ef35}.btn.primary:hover{background:#6245df;color:#fff}.btn.icon{width:38px;height:38px;padding:0;font-size:17px}.btn.ghost{background:#f8f9fc}.layout{display:grid;grid-template-columns:218px minmax(350px,1fr) 302px;gap:17px;padding:18px;max-width:1800px;margin:0 auto;min-height:calc(100vh - 76px)}.side,.right-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.side{padding:17px 13px;display:flex;flex-direction:column;gap:17px}.side-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#a0a8b8;padding:0 10px;text-transform:uppercase}.tool-list{display:grid;gap:5px}.tool-tab{width:100%;border:0;background:transparent;display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;color:#667085;font-size:13px;font-weight:700;text-align:left}.tool-tab .ico{font-size:17px;width:22px;text-align:center}.tool-tab:hover{background:#f7f6ff;color:var(--accent)}.tool-tab.active{background:var(--soft);color:var(--accent)}.side-tip{margin-top:auto;border-radius:14px;padding:14px;background:linear-gradient(145deg,#f6f3ff,#f3f7ff);font-size:11px;line-height:1.6;color:#6d6688}.side-tip strong{display:block;color:#4f428e;font-size:12px;margin-bottom:4px}.work-area{min-width:0;display:flex;flex-direction:column;gap:14px}.work-head{display:flex;justify-content:space-between;align-items:center;padding:1px 3px}.work-title{font-size:15px;font-weight:800;letter-spacing:-.3px}.work-sub{font-size:11px;color:var(--muted);margin-top:3px}.file-info{font-size:11px;color:#7e8799;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;flex:1;min-height:480px;background:#e9ebf1;border:1px solid #e0e3eb;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:30px;background-image:radial-gradient(#d6dae3 1px,transparent 1px);background-size:18px 18px}.stage.dragging{outline:3px dashed var(--accent);outline-offset:-10px;background-color:#f0edff}.empty-state{width:min(460px,100%);background:#fff;border:1.5px dashed #d7d9e4;border-radius:22px;padding:42px 28px;text-align:center;box-shadow:0 12px 35px #26334a0a}.upload-icon{width:66px;height:66px;margin:0 auto 17px;border-radius:21px;background:#f0edff;color:var(--accent);display:grid;place-items:center;font-size:27px}.empty-state h2{margin:0;font-size:20px;letter-spacing:-.7px}.empty-state p{color:var(--muted);font-size:12px;line-height:1.7;margin:9px auto 19px;max-width:300px}.drop-hint{font-size:10px;color:#9ba3b2;margin-top:12px}.canvas-wrap{max-width:100%;max-height:100%;overflow:auto;display:none;padding:5px}.canvas-wrap.visible{display:block}.canvas-wrap canvas{display:block;max-width:none;max-height:none;width:auto;height:auto;box-shadow:0 14px 35px #20263830;border-radius:2px;background:#fff}.stage-footer{position:absolute;bottom:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.stage-footer>*{pointer-events:auto}.image-meta{font-size:10px;color:#626c7e;background:#ffffffdc;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:99px;padding:7px 10px}.zoom-control{display:flex;align-items:center;gap:9px;background:#ffffffdc;border:1px solid #fff;border-radius:99px;padding:6px 10px;font-size:10px;color:#697386}.zoom-control input{width:75px;accent-color:var(--accent)}.quickbar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 15px;box-shadow:var(--shadow)}.quick-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.quick-head strong{font-size:12px}.quick-head span{font-size:10px;color:var(--muted)}.presets{display:flex;gap:8px;overflow:auto;padding-bottom:2px}.preset{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:11px;font-weight:700;color:#667085;white-space:nowrap}.preset:hover,.preset.active{background:var(--soft);border-color:#d6ceff;color:var(--accent)}.right-panel{padding:18px;display:flex;flex-direction:column;gap:17px;min-height:0}.panel-heading{display:flex;justify-content:space-between;align-items:center}.panel-heading h2{font-size:14px;margin:0;letter-spacing:-.3px}.panel-heading button{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:10px}.panel-intro{font-size:11px;color:var(--muted);line-height:1.6;margin-top:-10px}.control-panel{display:none;flex-direction:column;gap:16px}.control-panel.active{display:flex}.control-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.control-row label{font-size:11px;font-weight:700;color:#505b6e}.control-row output{font-size:10px;color:#8790a1;font-variant-numeric:tabular-nums}.range{width:100%;height:4px;accent-color:var(--accent);cursor:pointer}.range-wrap{display:flex;align-items:center;gap:10px}.range-wrap .range{flex:1}.range-ends{display:flex;justify-content:space-between;font-size:9px;color:#a4abba;margin-top:5px}.panel-divider{height:1px;background:var(--line)}.select{width:100%;border:1px solid var(--line);background:#fbfcfe;border-radius:10px;padding:10px;font-size:11px;color:#505b6e;outline:none}.crop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.crop-choice{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 8px;font-size:11px;color:#626c7e;font-weight:700}.crop-choice.active,.crop-choice:hover{border-color:#c9c0ff;background:var(--soft);color:var(--accent)}.text-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:12px;outline:none}.text-input:focus,.select:focus{border-color:#a99aff;box-shadow:0 0 0 3px #7457ef14}.color-row{display:flex;gap:10px;align-items:center}.color-row input{width:38px;height:35px;border:0;background:transparent;padding:0}.color-row label{font-size:11px;color:#657084}.toggle-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#586376}.toggle-row input{accent-color:var(--accent)}.text-help{font-size:10px;color:#929bad;line-height:1.5}.transform-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.transform-grid .btn{padding:12px 7px}.export-box{margin-top:auto;background:#f8f7ff;border:1px solid #ebe7ff;border-radius:14px;padding:13px;display:grid;gap:9px}.export-box strong{font-size:11px}.export-row{display:flex;gap:8px}.export-row .select{flex:1}.export-box .btn{width:100%}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#202638;color:#fff;padding:11px 16px;border-radius:99px;font-size:12px;box-shadow:0 8px 25px #0002;opacity:0;pointer-events:none;transition:.25s;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}.mobile-open{display:none}
+@media(max-width:1150px){.layout{grid-template-columns:185px minmax(300px,1fr)}.right-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.right-panel>.panel-heading,.right-panel>.panel-intro,.right-panel>.export-box{grid-column:1/-1}.control-panel.active{display:flex}.side{grid-row:1}}
+@media(max-width:720px){.topbar{height:66px;padding:0 13px}.privacy{display:none}.brand-sub{display:none}.brand-name{font-size:15px}.top-actions{gap:5px}.top-actions .btn{padding:9px 10px}.top-actions .btn.icon{width:34px;height:34px}.layout{display:flex;flex-direction:column;padding:10px;gap:10px}.side{padding:10px;gap:8px;overflow:auto}.side-label,.side-tip{display:none}.tool-list{display:flex;gap:5px;overflow:auto}.tool-tab{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.tool-tab .ico{font-size:15px}.stage{min-height:390px;padding:13px}.empty-state{padding:30px 18px}.empty-state h2{font-size:18px}.right-panel{display:flex;padding:15px}.work-head{padding:2px}.work-title{font-size:14px}.work-sub{font-size:10px}.file-info{max-width:50%;font-size:10px}.quickbar{padding:12px}.stage-footer{left:10px;right:10px;bottom:10px}.right-panel{gap:14px}.export-box{margin-top:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">S</div><div><div class="brand-name">SnapLab</div><div class="brand-sub">Free photo editor</div></div></div>
+  <div class="top-actions">
+    <span class="privacy">● Private editing · No API key</span>
+    <button class="btn icon" id="undoBtn" title="Undo" aria-label="Undo" disabled>↶</button>
+    <button class="btn icon" id="redoBtn" title="Redo" aria-label="Redo" disabled>↷</button>
+    <button class="btn" id="resetBtn">↺ <span>Reset</span></button>
+    <button class="btn primary" id="topExportBtn">↓ <span>Export</span></button>
+  </div>
+</header>
+<main class="layout">
+  <aside class="side">
+    <div class="side-label">Workspace</div>
+    <nav class="tool-list" aria-label="Editing tools">
+      <button class="tool-tab active" data-tab="adjust"><span class="ico">◒</span> Adjust</button>
+      <button class="tool-tab" data-tab="filters"><span class="ico">◈</span> Filters</button>
+      <button class="tool-tab" data-tab="crop"><span class="ico">▧</span> Crop & rotate</button>
+      <button class="tool-tab" data-tab="text"><span class="ico">T</span> Text & stickers</button>
+    </nav>
+    <div class="side-tip"><strong>✦ Made for your moments</strong>Your photos stay on your device. SnapLab edits locally in your browser — no upload, account or API key needed.</div>
+  </aside>
+  <section class="work-area">
+    <div class="work-head"><div><div class="work-title">Your canvas</div><div class="work-sub">A little creativity goes a long way.</div></div><div class="file-info" id="fileInfo">No image selected</div></div>
+    <div class="stage" id="stage">
+      <div class="empty-state" id="emptyState">
+        <div class="upload-icon">⇧</div>
+        <h2>Start with a photo</h2>
+        <p>Drop an image here, or browse your device to bring your next idea to life.</p>
+        <button class="btn primary" id="browseBtn">＋ Choose a photo</button>
+        <div class="drop-hint">JPG · PNG · WEBP · GIF first frame</div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap"><canvas id="photoCanvas"></canvas></div>
+      <div class="stage-footer hidden" id="stageFooter"><span class="image-meta" id="imageMeta">Original image</span><div class="zoom-control"><span>−</span><input id="zoom" type="range" min="25" max="150" value="85" aria-label="Canvas zoom"><span>＋</span><b id="zoomValue">85%</b></div></div>
+    </div>
+    <div class="quickbar">
+      <div class="quick-head"><strong>Quick looks</strong><span>Tap a look to try it</span></div>
+      <div class="presets" id="quickPresets">
+        <button class="preset active" data-preset="original">Original</button>
+        <button class="preset" data-preset="vivid">Vivid</button>
+        <button class="preset" data-preset="soft">Soft</button>
+        <button class="preset" data-preset="cinema">Cinematic</button>
+        <button class="preset" data-preset="warm">Golden hour</button>
+        <button class="preset" data-preset="mono">B&W</button>
+        <button class="preset" data-preset="vintage">Vintage</button>
+        <button class="preset" data-preset="cool">Cool tone</button>
+      </div>
+    </div>
+  </section>
+  <aside class="right-panel">
+    <div class="panel-heading"><h2 id="panelTitle">Adjustments</h2><button id="resetPanel">Reset values</button></div>
+    <div class="panel-intro" id="panelIntro">Fine-tune light, color and detail to get the look just right.</div>
+    <section class="control-panel active" data-panel="adjust">
+      <div class="slider-block"><div class="control-row"><label for="brightness">Brightness</label><output id="brightnessVal">100%</output></div><input class="range" id="brightness" type="range" min="0" max="200" value="100"><div class="range-ends"><span>Darker</span><span>Brighter</span></div></div>
+      <div class="slider-block"><div class="control-row"><label for="contrast">Contrast</label><output id="contrastVal">100%</output></div><input class="range" id="contrast" type="range" min="0" max="200" value="100"><div class="range-ends"><span>Soft</span><span>Strong</span></div></div>
+      <div class="slider-block"><div class="control-row"><label for="saturation">Saturation</label><output id="saturationVal">100%</output></div><input class="range" id="saturation" type="range" min="0" max="200" value="100"><div class="range-ends"><span>Muted</span><span>Vibrant</span></div></div>
+      <div class="panel-divider"></div>
+      <div class="slider-block"><div class="control-row"><label for="warmth">Temperature</label><output id="warmthVal">0</output></div><input class="range" id="warmth" type="range" min="-100" max="100" value="0"><div class="range-ends"><span>Cool</span><span>Warm</span></div></div>
+      <div class="slider-block"><div class="control-row"><label for="blur">Blur</label><output id="blurVal">0 px</output></div><input class="range" id="blur" type="range" min="0" max="12" value="0" step=".5"><div class="range-ends"><span>Sharp</span><span>Dreamy</span></div></div>
+    </section>
+    <section class="control-panel" data-panel="filters">
+      <div class="text-help">Choose a preset to instantly change the mood. You can fine-tune it in Adjust afterwards.</div>
+      <div class="crop-grid">
+        <button class="crop-choice" data-preset="original">Original</button><button class="crop-choice" data-preset="vivid">Vivid</button>
+        <button class="crop-choice" data-preset="soft">Soft glow</button><button class="crop-choice" data-preset="cinema">Cinematic</button>
+        <button class="crop-choice" data-preset="warm">Golden hour</button><button class="crop-choice" data-preset="mono">B&W</button>
+        <button class="crop-choice" data-preset="vintage">Vintage</button><button class="crop-choice" data-preset="cool">Cool tone</button>
+      </div>
+      <div class="panel-divider"></div><div class="text-help">Tip: a subtle filter often looks more natural than pushing every slider to the maximum.</div>
+    </section>
+    <section class="control-panel" data-panel="crop">
+      <div class="text-help">Crop from the center of your current preview. Choose an aspect ratio, then apply it to keep the composition tidy.</div>
+      <div class="control-row"><label>Aspect ratio</label></div>
+      <div class="crop-grid" id="cropChoices">
+        <button class="crop-choice active" data-ratio="free">Original</button><button class="crop-choice" data-ratio="1">1 : 1</button>
+        <button class="crop-choice" data-ratio="0.8">4 : 5</button><button class="crop-choice" data-ratio="1.5">3 : 2</button>
+        <button class="crop-choice" data-ratio="1.7778">16 : 9</button><button class="crop-choice" data-ratio="1.3333">4 : 3</button>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="transform-grid">
+        <button class="btn" id="rotateLeft">↶ Rotate left</button><button class="btn" id="rotateRight">↷ Rotate right</button>
+        <button class="btn" id="flipH">⇋ Flip horizontal</button><button class="btn" id="flipV">⇵ Flip vertical</button>
+      </div>
+      <button class="btn primary" id="applyCrop">✂ Apply center crop</button>
+      <div class="text-help">Cropping is applied to the visible edit, including your current adjustments.</div>
+    </section>
+    <section class="control-panel" data-panel="text">
+      <div><div class="control-row"><label for="overlayText">Your text or sticker</label><output id="textCount">0 / 80</output></div><input class="text-input" id="overlayText" maxlength="80" placeholder="Add a caption to your photo…"></div>
+      <div><div class="control-row"><label for="textSize">Text size</label><output id="textSizeVal">54 px</output></div><input class="range" id="textSize" type="range" min="16" max="150" value="54"></div>
+      <div class="color-row"><input type="color" id="textColor" value="#ffffff"><label for="textColor">Text color</label></div>
+      <label class="toggle-row"><span>Text shadow for readability</span><input type="checkbox" id="textShadow" checked></label>
+      <div class="panel-divider"></div><div class="text-help">Try an emoji too — ❤️ ✨ 🌿 ☀️. Your text is centered near the bottom of the image.</div>
+      <button class="btn" id="clearText">Remove text</button>
+    </section>
+    <div class="export-box">
+      <strong>Ready to save?</strong>
+      <div class="export-row"><select class="select" id="exportFormat" aria-label="Export format"><option value="image/png">PNG · Best quality</option><option value="image/jpeg">JPG · Smaller file</option></select></div>
+      <button class="btn primary" id="downloadBtn">↓ Download edited photo</button>
+      <div class="text-help">Your original file is never overwritten.</div>
+    </div>
+  </aside>
+</main>
+<input type="file" id="fileInput" accept="image/*" class="hidden">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  const $ = function(s){return document.querySelector(s);};
+  const $$ = function(s){return Array.from(document.querySelectorAll(s));};
+  const canvas=$("#photoCanvas"), ctx=canvas.getContext("2d",{willReadFrequently:false});
+  const stage=$("#stage"), fileInput=$("#fileInput"), emptyState=$("#emptyState"), canvasWrap=$("#canvasWrap");
+  let sourceImage=null, fileName="", toastTimer=null, history=[], historyIndex=-1;
+  const defaults={brightness:100,contrast:100,saturation:100,warmth:0,blur:0,rotation:0,flipX:1,flipY:1,preset:"original",text:"",textSize:54,textColor:"#ffffff",textShadow:true,cropRatio:"free"};
+  let state=Object.assign({},defaults);
+  const presetStates={
+    original:{brightness:100,contrast:100,saturation:100,warmth:0,blur:0},
+    vivid:{brightness:103,contrast:112,saturation:145,warmth:5,blur:0},
+    soft:{brightness:106,contrast:91,saturation:112,warmth:8,blur:0},
+    cinema:{brightness:96,contrast:122,saturation:86,warmth:-4,blur:0},
+    warm:{brightness:105,contrast:106,saturation:118,warmth:42,blur:0},
+    mono:{brightness:103,contrast:112,saturation:0,warmth:0,blur:0},
+    vintage:{brightness:108,contrast:88,saturation:75,warmth:28,blur:0},
+    cool:{brightness:101,contrast:105,saturation:105,warmth:-35,blur:0}
+  };
+  function toast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2300);}
+  function hasImage(){if(!sourceImage){toast("Choose a photo to start editing.");return false;}return true;}
+  function cloneState(){return JSON.parse(JSON.stringify(state));}
+  function saveHistory(){const snap=JSON.stringify(state);if(history[historyIndex]===snap)return;history=history.slice(0,historyIndex+1);history.push(snap);if(history.length>40)history.shift();historyIndex=history.length-1;updateHistoryButtons();}
+  function updateHistoryButtons(){$("#undoBtn").disabled=historyIndex<=0;$("#redoBtn").disabled=historyIndex<0||historyIndex>=history.length-1;}
+  function restoreSnapshot(index){if(index<0||index>=history.length)return;historyIndex=index;state=JSON.parse(history[index]);syncControls();render();updateHistoryButtons();}
+  function setImage(img,name){sourceImage=img;fileName=name||"photo";state=Object.assign({},defaults);history=[];historyIndex=-1;saveHistory();emptyState.classList.add("hidden");canvasWrap.classList.add("visible");$("#stageFooter").classList.remove("hidden");$("#fileInfo").textContent=fileName;$("#imageMeta").textContent=Math.round(img.naturalWidth||img.width)+" × "+Math.round(img.naturalHeight||img.height)+" px";render();toast("Photo ready — happy editing!");}
+  function loadFile(file){if(!file)return;if(!file.type||file.type.indexOf("image/")!==0){toast("Please choose an image file.");return;}if(file.size>35*1024*1024){toast("This image is larger than 35 MB.");return;}const url=URL.createObjectURL(file);const img=new Image();img.onload=function(){URL.revokeObjectURL(url);setImage(img,file.name);};img.onerror=function(){URL.revokeObjectURL(url);toast("This image could not be opened.");};img.src=url;}
+  function render(){
+    if(!sourceImage)return;
+    const iw=sourceImage.naturalWidth||sourceImage.width, ih=sourceImage.naturalHeight||sourceImage.height;
+    const angle=((state.rotation%360)+360)%360, sideways=angle===90||angle===270;
+    const w=sideways?ih:iw,h=sideways?iw:ih;
+    canvas.width=w;canvas.height=h;
+    ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.rotate(angle*Math.PI/180);ctx.scale(state.flipX,state.flipY);
+    ctx.filter="brightness("+state.brightness+"%) contrast("+state.contrast+"%) saturate("+state.saturation+"%) blur("+state.blur+"px)";
+    ctx.drawImage(sourceImage,-iw/2,-ih/2,iw,ih);ctx.restore();ctx.filter="none";
+    if(state.warmth!==0){ctx.save();ctx.globalCompositeOperation="soft-light";const alpha=Math.min(.42,Math.abs(state.warmth)/250);ctx.fillStyle=state.warmth>0?"rgba(255,150,55,"+alpha+")":"rgba(55,125,255,"+alpha+")";ctx.fillRect(0,0,w,h);ctx.restore();}
+    if(state.preset==="vintage"||state.preset==="cinema"){ctx.save();ctx.globalCompositeOperation="multiply";const grd=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.2,w/2,h/2,Math.max(w,h)*.72);grd.addColorStop(0,"rgba(0,0,0,0)");grd.addColorStop(1,state.preset==="vintage"?"rgba(78,43,18,.18)":"rgba(10,16,35,.2)");ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);ctx.restore();}
+    if(state.text.trim()){
+      const size=Math.max(16,Math.round(state.textSize*(w/1000)));ctx.save();ctx.textAlign="center";ctx.textBaseline="bottom";ctx.font="800 "+size+"px Inter, ui-sans-serif, system-ui, sans-serif";ctx.lineJoin="round";
+      const lines=state.text.split("\n").slice(0,3), lineHeight=size*1.18, y=h-Math.max(26,h*.075)-(lines.length-1)*lineHeight;
+      lines.forEach(function(line,i){if(state.textShadow){ctx.shadowColor="rgba(0,0,0,.68)";ctx.shadowBlur=size*.22;ctx.shadowOffsetY=size*.07;ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=Math.max(2,size*.08);ctx.strokeText(line,w/2,y+i*lineHeight,w*.88);}ctx.fillStyle=state.textColor;ctx.fillText(line,w/2,y+i*lineHeight,w*.88);});
+      ctx.restore();
+    }
+    $("#imageMeta").textContent=w+" × "+h+" px";
+    canvas.style.width="auto";canvas.style.height="auto";applyZoom();
+  }
+  function applyZoom(){const z=Number($("#zoom").value)||85;$("#zoomValue").textContent=z+"%";if(sourceImage){const maxW=Math.max(240,stage.clientWidth-90);const naturalW=canvas.width;const base=Math.min(1,maxW/naturalW);canvas.style.width=Math.round(naturalW*base*z/85)+"px";canvas.style.height="auto";}}
+  function syncControls(){
+    ["brightness","contrast","saturation","warmth","blur"].forEach(function(key){$("#"+key).value=state[key];});
+    $("#brightnessVal").textContent=state.brightness+"%";$("#contrastVal").textContent=state.contrast+"%";$("#saturationVal").textContent=state.saturation+"%";$("#warmthVal").textContent=state.warmth>0?"+"+state.warmth:state.warmth;$("#blurVal").textContent=state.blur+" px";
+    $("#overlayText").value=state.text;$("#textCount").textContent=state.text.length+" / 80";$("#textSize").value=state.textSize;$("#textSizeVal").textContent=state.textSize+" px";$("#textColor").value=state.textColor;$("#textShadow").checked=state.textShadow;
+    $$(".preset").forEach(function(b){b.classList.toggle("active",b.dataset.preset===state.preset);});
+    $$(".crop-choice[data-preset]").forEach(function(b){b.classList.toggle("active",b.dataset.preset===state.preset);});
+    $$(".crop-choice[data-ratio]").forEach(function(b){b.classList.toggle("active",b.dataset.ratio===state.cropRatio);});
+  }
+  function applyPreset(name){if(!presetStates[name])return;Object.assign(state,presetStates[name]);state.preset=name;syncControls();render();saveHistory();}
+  function openFile(){fileInput.click();}
+  $("#browseBtn").addEventListener("click",openFile);$("#topExportBtn").addEventListener("click",function(){if(hasImage())downloadImage();});
+  fileInput.addEventListener("change",function(e){loadFile(e.target.files&&e.target.files[0]);fileInput.value="";});
+  ["dragenter","dragover"].forEach(function(evt){stage.addEventListener(evt,function(e){e.preventDefault();stage.classList.add("dragging");});});
+  ["dragleave","drop"].forEach(function(evt){stage.addEventListener(evt,function(e){e.preventDefault();stage.classList.remove("dragging");});});
+  stage.addEventListener("drop",function(e){const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];loadFile(f);});
+  canvasWrap.addEventListener("click",function(){});
+  $$(".tool-tab").forEach(function(btn){btn.addEventListener("click",function(){if(!hasImage())return;$$(".tool-tab").forEach(function(b){b.classList.toggle("active",b===btn);});$$(".control-panel").forEach(function(p){p.classList.toggle("active",p.dataset.panel===btn.dataset.tab);});const names={adjust:"Adjustments",filters:"Filters & looks",crop:"Crop & transform",text:"Text & stickers"};const intros={adjust:"Fine-tune light, color and detail to get the look just right.",filters:"Give your photo a different mood with one tap.",crop:"Change the frame, rotate or flip your image.",text:"Add a caption, a name or a little personality."};$("#panelTitle").textContent=names[btn.dataset.tab];$("#panelIntro").textContent=intros[btn.dataset.tab];});});
+  ["brightness","contrast","saturation","warmth","blur"].forEach(function(key){const el=$("#"+key);el.addEventListener("input",function(){state[key]=Number(el.value);state.preset="custom";$("#"+key+"Val").textContent=key==="warmth"?(state[key]>0?"+"+state[key]:state[key]):key==="blur"?state[key]+" px":state[key]+"%";$$(".preset").forEach(function(b){b.classList.remove("active");});render();});el.addEventListener("change",saveHistory);});
+  $$(".preset").forEach(function(btn){btn.addEventListener("click",function(){if(!hasImage())return;applyPreset(btn.dataset.preset);});});
+  $$(".crop-choice[data-preset]").forEach(function(btn){btn.addEventListener("click",function(){if(!hasImage())return;applyPreset(btn.dataset.preset);});});
+  $$(".crop-choice[data-ratio]").forEach(function(btn){btn.addEventListener("click",function(){state.cropRatio=btn.dataset.ratio;syncControls();});});
+  $("#rotateLeft").addEventListener("click",function(){if(!hasImage())return;state.rotation=(state.rotation+270)%360;render();saveHistory();});
+  $("#rotateRight").addEventListener("click",function(){if(!hasImage())return;state.rotation=(state.rotation+90)%360;render();saveHistory();});
+  $("#flipH").addEventListener("click",function(){if(!hasImage())return;state.flipX*=-1;render();saveHistory();});
+  $("#flipV").addEventListener("click",function(){if(!hasImage())return;state.flipY*=-1;render();saveHistory();});
+  $("#applyCrop").addEventListener("click",function(){
+    if(!hasImage())return;const ratio=state.cropRatio;if(ratio==="free"){toast("Choose an aspect ratio first.");return;}
+    const w=canvas.width,h=canvas.height,target=Number(ratio);let cw=w,ch=h;
+    if(w/h>target)cw=Math.round(h*target);else ch=Math.round(w/target);
+    const sx=Math.round((w-cw)/2),sy=Math.round((h-ch)/2),c=document.createElement("canvas");c.width=cw;c.height=ch;c.getContext("2d").drawImage(canvas,sx,sy,cw,ch,0,0,cw,ch);
+    const cropped=new Image();cropped.onload=function(){sourceImage=cropped;state=Object.assign({},defaults);history=[];historyIndex=-1;saveHistory();syncControls();render();toast("Crop applied.");};cropped.src=c.toDataURL("image/png");
+  });
+  $("#overlayText").addEventListener("input",function(){state.text=this.value;$("#textCount").textContent=this.value.length+" / 80";render();});$("#overlayText").addEventListener("change",saveHistory);
+  $("#textSize").addEventListener("input",function(){state.textSize=Number(this.value);$("#textSizeVal").textContent=state.textSize+" px";render();});$("#textSize").addEventListener("change",saveHistory);
+  $("#textColor").addEventListener("input",function(){state.textColor=this.value;render();});$("#textColor").addEventListener("change",saveHistory);
+  $("#textShadow").addEventListener("change",function(){state.textShadow=this.checked;render();saveHistory();});
+  $("#clearText").addEventListener("click",function(){state.text="";syncControls();render();saveHistory();});
+  $("#zoom").addEventListener("input",applyZoom);window.addEventListener("resize",applyZoom);
+  function resetAll(){if(!hasImage())return;state=Object.assign({},defaults);syncControls();render();saveHistory();toast("Edits reset.");}
+  $("#resetBtn").addEventListener("click",resetAll);$("#resetPanel").addEventListener("click",resetAll);
+  $("#undoBtn").addEventListener("click",function(){restoreSnapshot(historyIndex-1);});$("#redoBtn").addEventListener("click",function(){restoreSnapshot(historyIndex+1);});
+  function downloadImage(){if(!hasImage())return;const type=$("#exportFormat").value;const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;out.getContext("2d").drawImage(canvas,0,0);const mime=type==="image/jpeg"?"image/jpeg":"image/png";const url=out.toDataURL(mime,mime==="image/jpeg"?.92:undefined);const a=document.createElement("a");const base=(fileName||"snaplab-photo").replace(/\.[^/.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-");a.href=url;a.download=base+"-edited."+(mime==="image/jpeg"?"jpg":"png");document.body.appendChild(a);a.click();a.remove();toast("Your edited photo has been downloaded.");}
+  $("#downloadBtn").addEventListener("click",downloadImage);
+  document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();restoreSnapshot(historyIndex-1);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();restoreSnapshot(historyIndex+1);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="o"){e.preventDefault();openFile();}});
+  syncControls();updateHistoryButtons();
+})();
+</script>
+</body>
+</html>

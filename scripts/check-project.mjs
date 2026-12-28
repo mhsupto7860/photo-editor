@@ -29,7 +29,7 @@ const manifest = JSON.parse(readFileSync(resolve(root, "manifest.webmanifest"), 
 const serviceWorker = readFileSync(resolve(root, "sw.js"), "utf8");
 
 assert.match(html, /<title>SnapLab — Free Photo Editor<\/title>/);
-for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList", "hslChannel", "hslHue", "hslSaturation", "hslLightness", "curveGraph", "curveChannel", "layerPhotoVisible", "layerRetouchVisible", "layerStudioVisible", "retouchMode", "retouchBrush", "clearRetouch", "aiRemoveBackground", "aiMaskBrush", "aiMaskEraser", "aiMaskStop", "aiBrushSize", "aiClearMask", "aiRemoveObject", "aiUpscale", "aiProgress", "aiResultPreview", "aiDownloadResult", "aiOpenResult", "resizePreset", "resizeWidth", "resizeHeight", "resizeLockRatio", "resizeEstimate", "resizeDownloadBtn", "resizeUseBtn"]) {
+for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList", "hslChannel", "hslHue", "hslSaturation", "hslLightness", "curveGraph", "curveChannel", "layerPhotoVisible", "layerRetouchVisible", "layerStudioVisible", "retouchMode", "retouchBrush", "clearRetouch", "aiRemoveBackground", "aiMaskBrush", "aiMaskEraser", "aiMaskStop", "aiBrushSize", "aiClearMask", "aiRemoveObject", "aiUpscale", "aiProgress", "aiResultPreview", "aiDownloadResult", "aiOpenResult", "copyImageBtn", "resizePreset", "resizeWidth", "resizeHeight", "resizeLockRatio", "resizeEstimate", "resizeDownloadBtn", "resizeUseBtn"]) {
   assert.ok(html.includes('id="' + featureId + '"'), "Missing Phase 1 control: " + featureId);
 }
 
@@ -47,7 +47,9 @@ for (const path of [
   assert.ok(existsSync(resolve(root, path.slice(2))), "Local asset not found: " + path);
 }
 assert.ok(readFileSync(resolve(root, "assets/js/editor.js"), "utf8").includes("applyAdvancedAdjustments(ctx,w,h,state.advanced)"), "Advanced color pipeline is not connected to the editor.");
-assert.ok(readFileSync(resolve(root, "assets/js/studio.js"), "utf8").includes('qs("#retouchOverlay")'), "Studio export must include the retouch layer.");
+const studioSource = readFileSync(resolve(root, "assets/js/studio.js"), "utf8");
+assert.ok(studioSource.includes('qs("#retouchOverlay")'), "Studio export must include the retouch layer.");
+assert.ok(studioSource.includes('navigator.clipboard.write') && studioSource.includes('new ClipboardItem({"image/png"'), "Copy image must use the browser PNG clipboard API.");
 const aiSource = readFileSync(resolve(root, "assets/js/phase3.js"), "utf8");
 assert.ok(aiSource.includes("Xenova/modnet") && aiSource.includes("lama_512_int8.onnx") && aiSource.includes("model_fp16.onnx"), "AI model providers are not configured.");
 assert.ok(aiSource.includes("pipeline(dataUrl)") && aiSource.includes("crypto.subtle.digest") && aiSource.includes("MODEL_URLS"), "AI local inference or model integrity checks are missing.");

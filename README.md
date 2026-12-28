@@ -23,7 +23,7 @@
 - **Local AI Studio:** portrait background removal, brush-guided LaMa object removal and Real-ESRGAN 4× image upscaling. Preview, download or reopen AI results in the main editor to continue editing; models download on demand and run in the browser.
 
 - **Resize & optimize:** set exact pixel dimensions, lock the aspect ratio, use 6 MP / 4 MP AI-ready presets, and download or reopen a flattened copy in the editor.
-- **Flexible export:** PNG, JPG and WEBP with output-dimension and quality controls.
+- **Flexible export:** PNG, JPG and WEBP with output-dimension and quality controls, plus one-click PNG copy to the system clipboard on supported browsers.
 - **Installable PWA:** install on supported devices and reopen the cached app shell offline.
 - **Responsive interface:** layouts for desktop, tablet and mobile, with keyboard-accessible controls.
 

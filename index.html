@@ -282,8 +282,11 @@
     <div class="export-box">
       <strong>Ready to save?</strong>
       <div class="export-row"><select class="select" id="exportFormat" aria-label="Export format"><option value="image/png">PNG · Best quality</option><option value="image/jpeg">JPG · Smaller file</option><option value="image/webp">WEBP · Modern</option></select></div>
-      <button class="btn primary" id="downloadBtn">↓ Download edited photo</button>
-      <div class="text-help">Your original file is never overwritten.</div>
+      <div class="studio-buttons export-actions">
+        <button class="btn primary" id="downloadBtn">↓ Download edited photo</button>
+        <button class="btn" id="copyImageBtn" type="button">▣ Copy image</button>
+      </div>
+      <div class="text-help">Copy as PNG to paste into messages, documents or other apps. Your original file is never overwritten.</div>
     </div>
   </aside>
 </main>

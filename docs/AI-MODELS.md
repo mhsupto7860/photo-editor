@@ -6,7 +6,7 @@ SnapLab downloads these optional model/runtime files only after the user starts 
 
 - Model: [Xenova/modnet](https://huggingface.co/Xenova/modnet)
 - Task: portrait matting / background removal.
-- Selected quantized ONNX weights: approximately 6.6 MB.
+- Selected quantized ONNX weights: 6.63 MB (`onnx/model_quantized.onnx`), pinned to revision `fa2fa546052fba4c08921230a26cc69a333fca12`.
 - Model licence: Apache-2.0.
 - Runtime: [Transformers.js 4.3.2](https://github.com/huggingface/transformers.js), Apache-2.0.
 
@@ -14,10 +14,10 @@ MODNet is portrait-focused. It may not segment pets, products, vehicles or compl
 
 ## Object removal — LaMa
 
-- Model: [g-ronimo/lama](https://huggingface.co/g-ronimo/lama), `lama_512_int8.onnx`.
+- Model: [g-ronimo/lama](https://huggingface.co/g-ronimo/lama), `lama_512_int8.onnx`, pinned to revision `7be723c92809c3b52f1bc11c1c403081b5243656`.
 - Task: masked image inpainting at a fixed 512 × 512 input.
 - Download size: approximately 62 MB.
-- Model/export licence: Apache-2.0.
+- Model/export licence: Apache-2.0. SHA-256: `cab19978adc306622fe37ef60d4a52103b99c98141d499c2a2366a7ed1255dbe`.
 - Training-data note: the model card reports Places2 training data under CC-BY 4.0; see the upstream card for attribution and use-specific obligations.
 
 The user paints a mask. The app resizes the current canvas and mask to 512 × 512, runs local inpainting, then composites the generated patch back into the marked area. Results depend on the surrounding context and mask; large objects or complex backgrounds may leave artifacts. This is not generative fill or guaranteed seamless restoration.
@@ -27,10 +27,10 @@ The user paints a mask. The app resizes the current canvas and mask to 512 × 51
 - Model: [realesr-general-x4v3](https://huggingface.co/skillsafe-ai/realesr-general-x4v3), pinned to revision `042a40bc4c918349ad3e2e607a68ae509a4c27b5`.
 - Architecture: SRVGGNetCompact, 4× super-resolution.
 - Model licence: BSD-3-Clause; credit to Xintao Wang / Real-ESRGAN.
-- WebGPU weights: `model_fp16.onnx`, approximately 2.4 MB, SHA-256 `8dedfc4b8916f2426111561351bbd3c35d674214a3f5bc28190084cd15133a67`.
-- CPU/WASM weights: `model.onnx`, approximately 4.9 MB, SHA-256 `a946f7a9397021b9b6b7e71df3d2821b04cc09ff244423b7ca79cb191ce4a00e`.
+- WebGPU weights: `model_fp16.onnx`, approximately 2.33 MB, SHA-256 `8dedfc4b8916f2426111561351bbd3c35d674214a3f5bc28190084cd15133a67`.
+- CPU/WASM weights: `model.onnx`, approximately 4.64 MB, SHA-256 `a946f7a9397021b9b6b7e71df3d2821b04cc09ff244423b7ca79cb191ce4a00e`.
 
-The app verifies the downloaded upscaler file's SHA-256 before inference. To keep browser memory use predictable, the input's longest side is resized to at most 512 px before 4× inference, producing up to about 2048 px on the longest side. Super-resolution can synthesize plausible texture; it cannot recover detail that was never present.
+The app verifies the downloaded LaMa and upscaler files' SHA-256 before inference. To keep browser memory use predictable, the input's longest side is resized to at most 512 px before 4× inference, producing up to about 2048 px on the longest side. Super-resolution can synthesize plausible texture; it cannot recover detail that was never present.
 
 ## Browser runtime — ONNX Runtime Web
 

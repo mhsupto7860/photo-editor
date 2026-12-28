@@ -2,7 +2,7 @@
   "name": "snaplab-photo-editor",
   "version": "1.5.0",
   "private": true,
-  "description": "A privacy-first browser photo editor with no API key or runtime dependencies.",
+  "description": "A privacy-first browser photo editor with no backend or npm dependencies; optional AI models load on demand.",
   "scripts": {
     "test": "node scripts/check-project.mjs",
     "check": "node scripts/check-project.mjs"

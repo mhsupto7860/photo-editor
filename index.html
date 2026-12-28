@@ -154,6 +154,32 @@
       <div class="studio-control"><label for="studioExportSize">Export dimensions</label><select class="select" id="studioExportSize"><option value="original">Original size</option><option value="2560">Maximum 2560 px</option><option value="1920">Maximum 1920 px</option><option value="1280">Maximum 1280 px</option><option value="800">Maximum 800 px</option></select></div>
       <div class="studio-control"><label for="studioQuality">JPG / WEBP quality</label><input class="range" type="range" id="studioQuality" min="50" max="100" value="90"><output id="studioQualityVal">90%</output></div>
       <div class="studio-note">Export includes your drawings, captions, stickers, effects and frame. Photos remain on your device.</div>
+      <div class="studio-sep"></div>
+      <div class="advanced-section" aria-labelledby="resizeTitle">
+        <div class="advanced-section-title"><strong id="resizeTitle">Resize &amp; Optimize</strong><span>Exact dimensions and AI-ready presets</span></div>
+        <div class="studio-control">
+          <label for="resizePreset">Quick size</label>
+          <select class="select" id="resizePreset">
+            <option value="original">Current image size</option>
+            <option value="ai-background">AI background removal · max 6 MP</option>
+            <option value="ai-object">AI object removal · max 4 MP</option>
+            <option value="2048">Maximum 2048 px long edge</option>
+            <option value="1280">Maximum 1280 px long edge</option>
+            <option value="800">Maximum 800 px long edge</option>
+          </select>
+        </div>
+        <div class="mini-grid">
+          <div class="studio-control"><label for="resizeWidth">Width (px)</label><input class="text-input" id="resizeWidth" type="number" min="1" max="12000" step="1" inputmode="numeric" aria-label="Resized image width in pixels"></div>
+          <div class="studio-control"><label for="resizeHeight">Height (px)</label><input class="text-input" id="resizeHeight" type="number" min="1" max="12000" step="1" inputmode="numeric" aria-label="Resized image height in pixels"></div>
+        </div>
+        <label class="toggle-row"><span>Lock aspect ratio</span><input type="checkbox" id="resizeLockRatio" checked></label>
+        <div class="text-help" id="resizeEstimate" role="status" aria-live="polite">Choose a photo to see the output dimensions.</div>
+        <div class="studio-buttons">
+          <button class="btn primary" id="resizeDownloadBtn" type="button" disabled>↓ Download resized copy</button>
+          <button class="btn" id="resizeUseBtn" type="button" disabled>↗ Open copy in editor</button>
+        </div>
+        <p class="text-help">The resized copy combines the visible photo, retouch and Studio+ layers. Opening it replaces the current working image with a flattened copy; your original file is never changed. JPG / WEBP quality follows the export controls below.</p>
+      </div>
     </section>
     <section class="control-panel" data-panel="advanced">
       <div class="text-help">Fine-tune individual color ranges, shape tonal curves, manage the built-in layers and retouch small areas — all locally in your browser.</div>
@@ -208,13 +234,13 @@
       </div>
       <div class="ai-tool-card">
         <div class="ai-tool-heading"><strong>Background Remover</strong><span class="ai-size">≈ 6.6 MB model</span></div>
-        <p>Remove the background from portraits and people. Export as a transparent PNG.</p>
+        <p>Remove the background from portraits and people. Export as a transparent PNG. Maximum input: 6 megapixels. Use Studio+ → Resize &amp; Optimize for larger photos.</p>
         <button class="btn primary" id="aiRemoveBackground" type="button">✧ Remove background</button>
       </div>
       <div class="panel-divider"></div>
       <div class="ai-tool-card">
         <div class="ai-tool-heading"><strong>Object Remover</strong><span class="ai-size">≈ 62 MB model</span></div>
-        <p>Paint over an unwanted object, then let LaMa fill the marked area. Works best for small distractions and clear surrounding textures.</p>
+        <p>Paint over an unwanted object, then let LaMa fill the marked area. Works best for small distractions and clear surrounding textures. Maximum input: 4 megapixels; resize larger photos in Studio+ first.</p>
         <div class="ai-mask-tools">
           <button class="btn" id="aiMaskBrush" type="button" aria-pressed="false">Brush</button>
           <button class="btn" id="aiMaskEraser" type="button" aria-pressed="false">Eraser</button>
@@ -285,6 +311,7 @@
 <script src="./assets/js/phase2.js"></script>
 <script src="./assets/js/phase3.js"></script>
 <script src="./assets/js/studio.js"></script>
+<script src="./assets/js/resize.js"></script>
 <script src="./assets/js/pwa.js"></script>
 </body>
 </html>

@@ -22,6 +22,7 @@
 - **Retouch:** use a non-destructive Clone Stamp and retouch eraser on a separate overlay layer.
 - **Local AI Studio:** portrait background removal, brush-guided LaMa object removal and Real-ESRGAN 4× image upscaling. AI models download on demand and run in the browser.
 
+- **Resize & optimize:** set exact pixel dimensions, lock the aspect ratio, use 6 MP / 4 MP AI-ready presets, and download or reopen a flattened copy in the editor.
 - **Flexible export:** PNG, JPG and WEBP with output-dimension and quality controls.
 - **Installable PWA:** install on supported devices and reopen the cached app shell offline.
 - **Responsive interface:** layouts for desktop, tablet and mobile, with keyboard-accessible controls.
@@ -52,7 +53,7 @@ The first visit needs an internet connection so the service worker can cache the
 - The service worker caches only static app-shell files (HTML, CSS, JavaScript, manifest and icon), not user photos.
 - The project does not require analytics, an account, or third-party API credentials.
 - AI tools fetch model files only after the user requests a tool; selected photo pixels stay in browser memory and are not uploaded to model hosts.
-- AI tools fetch model files only after the user requests a tool; selected photo pixels stay in browser memory and are not uploaded to model hosts.
+- Resize & Optimize composes and encodes image copies locally using the Canvas API.
 
 As with any hosted website, the hosting provider may process ordinary connection requests. This does not mean your selected image is uploaded by SnapLab.
 
@@ -72,6 +73,7 @@ As with any hosted website, the hosting provider may process ordinary connection
 │       ├── phase2.js
 │       ├── phase3.js
 │       ├── studio.js
+│       ├── resize.js
 │       └── pwa.js
 ├── docs/
 │   ├── AI-MODELS.md

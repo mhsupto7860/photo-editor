@@ -188,7 +188,7 @@
     if(!button||ignoredIds.has(button.id)||button.closest(".tool-tab"))return;
     if(button.id==="undoBtn"||button.id==="redoBtn"||button.id==="resetBtn"||
        button.id==="resetPanel"||button.id==="applyCrop"||button.id==="studioApplyCrop"||
-       button.id==="clearText"||button.id==="clearRetouch"||button.id==="studioClear"||
+       button.id==="clearText"||button.id==="studioAddCaption"||button.id==="clearRetouch"||button.id==="studioClear"||
        button.id==="studioClearCaptions"||button.id==="studioResetFx"||
        button.id==="resizeUseBtn"||button.id==="aiOpenResult"||
        button.dataset.preset||button.dataset.sticker||button.classList.contains("custom-preset-apply")){

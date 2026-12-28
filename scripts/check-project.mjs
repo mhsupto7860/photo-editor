@@ -42,6 +42,7 @@ assert.deepEqual([...new Set(duplicates)], [], "HTML element IDs must be unique.
 
 assert.equal(manifest.name, "SnapLab — Free Photo Editor");
 assert.equal(manifest.display, "standalone");
+assert.match(serviceWorker, /snaplab-shell-v[0-9]+/);
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
 for (const icon of manifest.icons) {
   const iconPath = icon.src.replace(/^\.\//, "");

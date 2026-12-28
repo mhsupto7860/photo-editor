@@ -121,7 +121,7 @@
       button.disabled=false;
     }
   }
-  qs("#studioQuality").value)/100;merged.toBlob(blob=>{if(!blob){tell("Export failed. Try PNG or a smaller image size.");return;}const url=URL.createObjectURL(blob),a=document.createElement("a"),base=(qs("#fileInfo").textContent||"snaplab-photo").replace(/\.[^/.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-");a.href=url;a.download=base+"-snaplab."+(mime==="image/jpeg"?"jpg":mime==="image/webp"?"webp":"png");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);tell("Exported "+merged.width+" × "+merged.height+" image.");},mime,mime==="image/png"?undefined:quality);}
+
   qs("#studioQuality").addEventListener("input",e=>qs("#studioQualityVal").textContent=e.target.value+"%");
   document.addEventListener("click",e=>{
     const copy=e.target.closest("#copyImageBtn");

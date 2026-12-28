@@ -8,11 +8,12 @@
   const ORT_CDN="https://cdn.jsdelivr.net/npm/onnxruntime-web@"+MODEL_RUNTIME_VERSION+"/dist/";
   const TRANSFORMERS_CDN="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
   const MODEL_URLS={
-    lama:"https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx",
+    lama:"https://huggingface.co/g-ronimo/lama/resolve/7be723c92809c3b52f1bc11c1c403081b5243656/lama_512_int8.onnx",
     realesrFp16:"https://huggingface.co/skillsafe-ai/realesr-general-x4v3/resolve/042a40bc4c918349ad3e2e607a68ae509a4c27b5/model_fp16.onnx",
     realesrFp32:"https://huggingface.co/skillsafe-ai/realesr-general-x4v3/resolve/042a40bc4c918349ad3e2e607a68ae509a4c27b5/model.onnx"
   };
   const HASHES={
+    lama:"cab19978adc306622fe37ef60d4a52103b99c98141d499c2a2366a7ed1255dbe",
     realesrFp16:"8dedfc4b8916f2426111561351bbd3c35d674214a3f5bc28190084cd15133a67",
     realesrFp32:"a946f7a9397021b9b6b7e71df3d2821b04cc09ff244423b7ca79cb191ce4a00e"
   };
@@ -22,6 +23,8 @@
   let maskCanvas=null,maskContext=null,maskMode="none",maskDrawing=false,lastMaskPoint=null,brushSize=32;
   let currentResultBlob=null,currentResultUrl=null,currentResultName="snaplab-ai-result.png";
   let busy=false;
+  const MAX_AI_SOURCE_PIXELS=6000000;
+  const MAX_LAMA_SOURCE_PIXELS=4000000;
 
   function notify(message){const node=$("#aiStatus");if(node)node.textContent=message;}
   function progress(label,value,determinate){
@@ -55,6 +58,12 @@
     }).catch(error=>notify(error.message));
   }
   function hasInput(){return !!currentPhoto();}
+  function requirePixelLimit(source,limit,toolName){
+    if(source.width*source.height>limit){
+      throw new Error(toolName+" is limited to "+(limit/1000000)+" megapixels in this release to protect browser memory. Resize or crop the image first, then try again.");
+    }
+    return source;
+  }
   function setBusy(value){
     busy=!!value;
     ["#aiRemoveBackground","#aiRemoveObject","#aiUpscale"].forEach(id=>{const b=$(id);if(b)b.disabled=busy;});
@@ -86,6 +95,7 @@
       backgroundPipelinePromise=(async()=>{
         const library=await loadTransformers();
         return library.pipeline("background-removal","Xenova/modnet",{
+          revision:"fa2fa546052fba4c08921230a26cc69a333fca12",
           dtype:"q8",
           progress_callback:info=>{
             if(info&&typeof info.progress==="number")progress("Downloading portrait model…",info.progress,true);
@@ -143,7 +153,7 @@
 
   // 1) Portrait background removal. The model returns a grayscale foreground matte.
   $("#aiRemoveBackground").addEventListener("click",()=>withBusy("Loading portrait background-removal model…",async()=>{
-    const source=currentPhoto();
+    const source=requirePixelLimit(currentPhoto(),MAX_AI_SOURCE_PIXELS,"Background removal");
     const pipeline=await loadBackgroundPipeline();
     progress("Analysing portrait locally…",0,false);
     const dataUrl=source.toDataURL("image/png");
@@ -166,25 +176,46 @@
   // 2) LaMa object removal. The user paints a binary inpainting mask on a separate canvas.
   function ensureMaskCanvas(){
     if(maskCanvas)return;
+    if(!photo.width||!photo.height)throw new Error("Choose a photo before creating an object-removal mask.");
+    requirePixelLimit(photo,MAX_LAMA_SOURCE_PIXELS,"Object removal");
     maskCanvas=document.createElement("canvas");maskCanvas.className="ai-mask-overlay";maskCanvas.setAttribute("aria-label","Object removal selection mask");
-    maskCanvas.width=photo.width||1;maskCanvas.height=photo.height||1;
+    maskCanvas.width=photo.width;maskCanvas.height=photo.height;
     maskContext=maskCanvas.getContext("2d",{willReadFrequently:true});
     wrap.insertBefore(maskCanvas,wrap.querySelector("#studioOverlay"));
     syncMaskCanvas();
+    maskCanvas.dataset.used="false";maskCanvas.dataset.wired="true";
+    maskCanvas.addEventListener("pointerdown",event=>{
+      if(maskMode==="none"||busy)return;
+      event.preventDefault();maskCanvas.setPointerCapture(event.pointerId);maskDrawing=true;lastMaskPoint=maskPoint(event);drawMaskSegment(lastMaskPoint,lastMaskPoint);
+    });
+    maskCanvas.addEventListener("pointermove",event=>{
+      if(!maskDrawing||!lastMaskPoint)return;event.preventDefault();const next=maskPoint(event);drawMaskSegment(lastMaskPoint,next);lastMaskPoint=next;
+    });
+    maskCanvas.addEventListener("pointerup",endMaskStroke);
+    maskCanvas.addEventListener("pointercancel",endMaskStroke);
+    maskCanvas.addEventListener("lostpointercapture",endMaskStroke);
   }
   function syncMaskCanvas(){
     if(!maskCanvas)return;
     if(photo.width&&photo.height&&(maskCanvas.width!==photo.width||maskCanvas.height!==photo.height)){
       maskCanvas.width=photo.width;maskCanvas.height=photo.height;maskContext=maskCanvas.getContext("2d",{willReadFrequently:true});
-      maskMode="none";setMaskMode("none");
+      maskMode="none";maskCanvas.dataset.used="false";setMaskMode("none");
     }
+    maskCanvas.hidden=photo.hidden||$("#compareBtn")?.getAttribute("aria-pressed")==="true";
     maskCanvas.style.left=photo.offsetLeft+"px";maskCanvas.style.top=photo.offsetTop+"px";
     maskCanvas.style.width=photo.getBoundingClientRect().width+"px";maskCanvas.style.height=photo.getBoundingClientRect().height+"px";
   }
   function setMaskMode(value){
-    maskMode=value;ensureMaskCanvas();maskCanvas.classList.toggle("active",maskMode!=="none");
+    maskMode=value;
+    if(maskMode!=="none"){
+      if(!currentPhoto())return;
+      try{ensureMaskCanvas();}catch(error){notify(error.message);maskMode="none";return;}
+    }
+    if(maskCanvas){
+      maskCanvas.classList.toggle("active",maskMode!=="none");
+      maskCanvas.style.display=maskMode==="none"&&maskCanvas.dataset.used!=="true"?"none":"block";
+    }
     [["#aiMaskBrush","brush"],["#aiMaskEraser","eraser"],["#aiMaskStop","none"]].forEach(([id,mode])=>$(id).setAttribute("aria-pressed",String(maskMode===mode)));
-    if(maskCanvas)maskCanvas.style.display=maskMode==="none"&&maskCanvas.dataset.used!=="true"?"none":"block";
   }
   function maskPoint(event){
     const rect=photo.getBoundingClientRect();
@@ -206,22 +237,13 @@
   $("#aiMaskStop").addEventListener("click",()=>setMaskMode("none"));
   $("#aiClearMask").addEventListener("click",clearMask);
   $("#aiBrushSize").addEventListener("input",event=>{brushSize=Number(event.target.value);$("#aiBrushSizeVal").textContent=brushSize+" px";});
-  ensureMaskCanvas();
-  maskCanvas.addEventListener("pointerdown",event=>{
-    if(maskMode==="none"||busy)return;
-    event.preventDefault();maskCanvas.setPointerCapture(event.pointerId);maskDrawing=true;lastMaskPoint=maskPoint(event);drawMaskSegment(lastMaskPoint,lastMaskPoint);
-  });
-  maskCanvas.addEventListener("pointermove",event=>{
-    if(!maskDrawing||!lastMaskPoint)return;event.preventDefault();const next=maskPoint(event);drawMaskSegment(lastMaskPoint,next);lastMaskPoint=next;
-  });
   function endMaskStroke(){maskDrawing=false;lastMaskPoint=null;}
-  maskCanvas.addEventListener("pointerup",endMaskStroke);maskCanvas.addEventListener("pointercancel",endMaskStroke);maskCanvas.addEventListener("lostpointercapture",endMaskStroke);
 
   async function loadLamaSession(){
     if(!lamaSessionPromise){
       lamaSessionPromise=(async()=>{
         const ort=await loadOrt();
-        const model=await fetchModel(MODEL_URLS.lama,{minBytes:50000000,maxBytes:70000000,progress:true,label:"Downloading LaMa object-removal model…"});
+        const model=await fetchModel(MODEL_URLS.lama,{minBytes:50000000,maxBytes:70000000,sha256:HASHES.lama,progress:true,label:"Downloading LaMa object-removal model…"});
         progress("Preparing LaMa model…",0,false);
         return ort.InferenceSession.create(model,{executionProviders:["wasm"],graphOptimizationLevel:"all"});
       })().catch(error=>{lamaSessionPromise=null;throw error;});
@@ -229,7 +251,8 @@
     return lamaSessionPromise;
   }
   $("#aiRemoveObject").addEventListener("click",()=>withBusy("Preparing object removal…",async()=>{
-    const source=currentPhoto();ensureMaskCanvas();
+    const source=requirePixelLimit(currentPhoto(),MAX_LAMA_SOURCE_PIXELS,"Object removal");
+    if(!maskCanvas||maskCanvas.dataset.used!=="true")throw new Error("Paint over the object first using the Brush tool.");
     const maskData=maskContext.getImageData(0,0,maskCanvas.width,maskCanvas.height).data;
     let marked=0;for(let i=3;i<maskData.length;i+=4)if(maskData[i]>32)marked++;
     if(!marked)throw new Error("Paint over the object first using the Brush tool.");
@@ -341,6 +364,14 @@
     setMaskMode("none");
   }
   fileInput.addEventListener("change",()=>setTimeout(resetMaskForNewPhoto,200));
+  const compareButton=$("#compareBtn");
+  if(compareButton)new MutationObserver(syncMaskCanvas).observe(compareButton,{attributes:true,attributeFilter:["aria-pressed"]});
+  const aiTab=document.querySelector('.tool-tab[data-tab="ai"]');
+  aiTab?.addEventListener("click",()=>{
+    const retouchMode=$("#retouchMode");
+    if(retouchMode)retouchMode.value="none";
+    window.SnapLabPhase2?.setRetouchMode("none");
+  });
   const mutationObserver=new MutationObserver(syncMaskCanvas);
   mutationObserver.observe(photo,{attributes:true,attributeFilter:["width","height"]});
   const resizeObserver=new ResizeObserver(syncMaskCanvas);resizeObserver.observe(photo);

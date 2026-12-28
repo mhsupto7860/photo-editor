@@ -48,7 +48,8 @@ assert.ok(readFileSync(resolve(root, "assets/js/editor.js"), "utf8").includes("a
 assert.ok(readFileSync(resolve(root, "assets/js/studio.js"), "utf8").includes('qs("#retouchOverlay")'), "Studio export must include the retouch layer.");
 const aiSource = readFileSync(resolve(root, "assets/js/phase3.js"), "utf8");
 assert.ok(aiSource.includes("Xenova/modnet") && aiSource.includes("lama_512_int8.onnx") && aiSource.includes("model_fp16.onnx"), "AI model providers are not configured.");
-assert.ok(aiSource.includes("AI image processing stays in this browser") && aiSource.includes("SHA-256"), "AI privacy/integrity checks are missing.");
+assert.ok(aiSource.includes("pipeline(dataUrl)") && aiSource.includes("crypto.subtle.digest") && aiSource.includes("MODEL_URLS"), "AI local inference or model integrity checks are missing.");
+assert.ok(aiSource.includes("MAX_AI_SOURCE_PIXELS") && aiSource.includes("maskCanvas.dataset.wired"), "AI image limits or lazy mask allocation are missing.");
 assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "Inline scripts should stay in external JS files.");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);

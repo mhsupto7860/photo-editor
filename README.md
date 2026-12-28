@@ -16,6 +16,11 @@
 - **Crop and transform:** preset aspect ratios, freehand crop, rotate and flip.
 - **Text and stickers:** captions, emoji, position, size, color and background.
 - **Studio tools:** freehand brush, eraser, drawing undo/redo, vignette, film grain and photo frames.
+- **HSL Color Mixer:** target red, orange, yellow, green, aqua, blue, purple or magenta and adjust hue, saturation and lightness.
+- **Tone Curves:** edit Master, Red, Green and Blue curves with draggable control points.
+- **Layer controls:** show/hide and change opacity for the base photo, retouch layer and Studio+ overlay.
+- **Retouch:** use a non-destructive Clone Stamp and retouch eraser on a separate overlay layer.
+
 - **Flexible export:** PNG, JPG and WEBP with output-dimension and quality controls.
 - **Installable PWA:** install on supported devices and reopen the cached app shell offline.
 - **Responsive interface:** layouts for desktop, tablet and mobile, with keyboard-accessible controls.
@@ -60,6 +65,8 @@ As with any hosted website, the hosting provider may process ordinary connection
 │   ├── css/styles.css
 │   └── js/
 │       ├── editor.js
+│       ├── phase1.js
+│       ├── phase2.js
 │       ├── studio.js
 │       └── pwa.js
 ├── docs/
@@ -82,6 +89,8 @@ npm test
 ```
 
 The checks verify required files, local asset references, manifest configuration, duplicate HTML IDs, PWA precache entries and JavaScript syntax. GitHub Actions runs the checks on pushes and pull requests. CodeQL performs scheduled and change-triggered static security analysis.
+
+Advanced HSL/curve pixel processing is limited to images up to 16 megapixels to reduce the risk of excessive browser memory use. The three built-in layers have visibility and opacity controls; arbitrary layer creation and reordering are not included yet. Clone Stamp is a nearby-pixel copy tool, not a content-aware healing algorithm.
 
 These automated checks are not a replacement for hands-on browser testing. See [the testing checklist](docs/TESTING.md).
 

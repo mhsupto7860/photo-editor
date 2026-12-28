@@ -29,6 +29,12 @@ Use non-sensitive sample images. Test a small image and a larger image where dev
 - [ ] Apply edits, switch to Compare, verify the original is shown, then return to the edited preview.
 - [ ] Save a named custom preset, reload, apply it and delete it.
 - [ ] Open the keyboard help dialog; test B, D, 1–5 and confirm shortcuts do not fire while typing in a field.
+- [ ] In Advanced, move each HSL slider on a colorful sample photo; confirm only the selected color family changes noticeably.
+- [ ] Select Master, Red, Green and Blue curves; drag interior points and use Reset channel / Reset all.
+- [ ] Toggle each built-in layer and test its opacity; confirm export reflects the selected visibility and opacity.
+- [ ] Use Clone Stamp to copy nearby pixels, then erase and clear the retouch layer.
+- [ ] Export after combining retouch and Studio+ drawing/captions; confirm both overlays appear in the result.
+- [ ] Test Advanced color tools on a photo below 16 megapixels and confirm the UI warns rather than allocating a large pixel buffer above the limit.
 - [ ] On a supported browser, install the PWA and launch it from the home screen.
 - [ ] After the first successful cache, test the app shell while offline.
 - [ ] Confirm that selected photos are not uploaded by the application.

@@ -27,7 +27,7 @@
     retouch.style.width=photo.getBoundingClientRect().width+"px";retouch.style.height=photo.getBoundingClientRect().height+"px";
   }
   function clearRetouch(){if(retouchReady)rctx.clearRect(0,0,retouch.width,retouch.height);}
-  function releaseRetouch(){setMode("none");clearRetouch();retouch.width=1;retouch.height=1;retouchReady=false;updateCanvasSize();}
+  function releaseRetouch(){setMode("none");$("#retouchMode").value="none";clearRetouch();retouch.width=1;retouch.height=1;retouchReady=false;updateCanvasSize();}
 
   // HSL mixer controls
   function syncHslControls(){

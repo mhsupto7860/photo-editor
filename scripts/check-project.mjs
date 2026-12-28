@@ -27,7 +27,7 @@ const manifest = JSON.parse(readFileSync(resolve(root, "manifest.webmanifest"), 
 const serviceWorker = readFileSync(resolve(root, "sw.js"), "utf8");
 
 assert.match(html, /<title>SnapLab — Free Photo Editor<\/title>/);
-for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList"]) {
+for (const featureId of ["compareBtn", "themeToggle", "shortcutsHelpBtn", "shortcutsDialog", "customPresetName", "saveCustomPreset", "customPresetList", "hslChannel", "hslHue", "hslSaturation", "hslLightness", "curveGraph", "curveChannel", "layerPhotoVisible", "layerRetouchVisible", "layerStudioVisible", "retouchMode", "retouchBrush", "clearRetouch"]) {
   assert.ok(html.includes('id="' + featureId + '"'), "Missing Phase 1 control: " + featureId);
 }
 
@@ -42,6 +42,8 @@ for (const path of [
   assert.ok(html.includes(path), "HTML entry point is missing " + path);
   assert.ok(existsSync(resolve(root, path.slice(2))), "Local asset not found: " + path);
 }
+assert.ok(readFileSync(resolve(root, "assets/js/editor.js"), "utf8").includes("applyAdvancedAdjustments(ctx,w,h,state.advanced)"), "Advanced color pipeline is not connected to the editor.");
+assert.ok(readFileSync(resolve(root, "assets/js/studio.js"), "utf8").includes('qs("#retouchOverlay")'), "Studio export must include the retouch layer.");
 assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "Inline scripts should stay in external JS files.");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);

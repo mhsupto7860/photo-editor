@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 — Advanced editing tools (Phase 2)
+
+- Added targeted HSL color mixing across eight color ranges.
+- Added Master, Red, Green and Blue tone curves with draggable control points.
+- Added visibility and opacity controls for the photo, retouch and Studio+ layers.
+- Added a non-destructive Clone Stamp and retouch eraser layer.
+- Included retouch and layer opacity/visibility in Studio crop and export composition.
+- Lazy-allocated the retouch canvas and capped advanced pixel processing at 16 megapixels.
+
+
 ## 1.2.0 — Repository and engineering polish
 
 - Split styles and application scripts into dedicated asset files.

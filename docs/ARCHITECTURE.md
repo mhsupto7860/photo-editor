@@ -6,7 +6,7 @@ SnapLab is a static, client-side photo editor. It intentionally has no backend, 
 
 - `index.html` provides the semantic application shell and loads local assets.
 - `assets/css/styles.css` contains layout, controls, responsive breakpoints and accessibility styling.
-- `assets/js/editor.js` manages the base canvas, image loading, adjustments, built-in presets, crop/transform, text, export, original-image preview and a small public interface for add-on tools.\n- `assets/js/phase1.js` adds local dark/light theme preference, original-vs-edited comparison, keyboard shortcuts and browser-local custom adjustment presets.
+- `assets/js/editor.js` manages the base canvas, image loading, adjustments, built-in presets, crop/transform, text, export, original-image preview and a small public interface for add-on tools.\n- `assets/js/phase1.js` adds local dark/light theme preference, original-vs-edited comparison, keyboard shortcuts and browser-local custom adjustment presets.\n- `assets/js/phase2.js` manages HSL and tone-curve controls, the built-in three-layer visibility/opacity controls, and a lazily allocated Clone Stamp/eraser overlay.
 - `assets/js/studio.js` manages the Studio overlay: drawing, erasing, captions, stickers, crop selection, frame treatments and composite export.
 - `assets/js/pwa.js` handles the install prompt and service-worker registration.
 
@@ -18,7 +18,7 @@ SnapLab is a static, client-side photo editor. It intentionally has no backend, 
 4. Studio annotations and decorative overlays are composed locally for preview/export.
 5. Export creates a new PNG, JPG or WEBP download.
 
-The original input file is not modified. No image upload endpoint exists. User theme and custom adjustment presets are stored in local browser storage and are not synced to a server.
+The original input file is not modified. No image upload endpoint exists. The layer panel manages three built-in layers (photo, retouch and Studio+); it does not yet support arbitrary layer creation or reordering. Clone Stamp copies nearby pixels rather than running content-aware healing. User theme and custom adjustment presets are stored in local browser storage and are not synced to a server.
 
 ## Offline behavior
 

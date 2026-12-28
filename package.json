@@ -1,6 +1,6 @@
 {
   "name": "snaplab-photo-editor",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "A privacy-first browser photo editor with no API key or runtime dependencies.",
   "scripts": {

@@ -32,7 +32,7 @@ Use non-sensitive sample images. Test a small image and a larger image where dev
 - [ ] In Advanced, move each HSL slider on a colorful sample photo; confirm only the selected color family changes noticeably.
 - [ ] Select Master, Red, Green and Blue curves; drag interior points and use Reset channel / Reset all.
 - [ ] Toggle each built-in layer and test its opacity; confirm export reflects the selected visibility and opacity.
-- [ ] Use Clone Stamp to copy nearby pixels, then erase and clear the retouch layer.
+- [ ] Use Clone Stamp to copy nearby pixels, then erase and clear the retouch layer.\n- [ ] Run portrait background removal; verify the transparent result has a usable subject matte and downloads as PNG.\n- [ ] Paint an object mask with the AI brush, erase part of the mask, run LaMa and inspect the inpainted output.\n- [ ] Run Real-ESRGAN 4× and verify output dimensions and the downloaded PNG.\n- [ ] Confirm the first-use model/runtime download starts only after an AI action is selected and that no photo or mask upload request is made.\n- [ ] Test AI tools on a lower-memory mobile browser; confirm failures are reported clearly and the source image remains unchanged.
 - [ ] Export after combining retouch and Studio+ drawing/captions; confirm both overlays appear in the result.
 - [ ] Test Advanced color tools on a photo below 16 megapixels and confirm the UI warns rather than allocating a large pixel buffer above the limit.
 - [ ] On a supported browser, install the PWA and launch it from the home screen.

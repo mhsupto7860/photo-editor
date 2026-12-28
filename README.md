@@ -19,7 +19,7 @@
 - **HSL Color Mixer:** target red, orange, yellow, green, aqua, blue, purple or magenta and adjust hue, saturation and lightness.
 - **Tone Curves:** edit Master, Red, Green and Blue curves with draggable control points.
 - **Layer controls:** show/hide and change opacity for the base photo, retouch layer and Studio+ overlay.
-- **Retouch:** use a non-destructive Clone Stamp and retouch eraser on a separate overlay layer.
+- **Retouch:** use a non-destructive Clone Stamp and retouch eraser on a separate overlay layer.\n- **Local AI Studio:** portrait background removal, brush-guided LaMa object removal and Real-ESRGAN 4× image upscaling. AI models download on demand and run in the browser.
 
 - **Flexible export:** PNG, JPG and WEBP with output-dimension and quality controls.
 - **Installable PWA:** install on supported devices and reopen the cached app shell offline.
@@ -49,7 +49,7 @@ The first visit needs an internet connection so the service worker can cache the
 - SnapLab's application code does not upload selected photos to an app backend.
 - Export creates a new file; it does not overwrite the source image.
 - The service worker caches only static app-shell files (HTML, CSS, JavaScript, manifest and icon), not user photos.
-- The project does not require analytics, an account, or third-party API credentials.
+- The project does not require analytics, an account, or third-party API credentials.\n- AI tools fetch model files only after the user requests a tool; selected photo pixels stay in browser memory and are not uploaded to model hosts.
 
 As with any hosted website, the hosting provider may process ordinary connection requests. This does not mean your selected image is uploaded by SnapLab.
 
@@ -82,7 +82,7 @@ As with any hosted website, the hosting provider may process ordinary connection
 
 ## Quality checks
 
-The project has no runtime dependencies. With Node.js 20 or newer, run:
+The project has no npm build step or server-side runtime. Optional AI Studio imports browser runtimes from public CDNs and downloads open model weights only after you start an AI tool. With Node.js 20 or newer, run:
 
 ```bash
 npm test

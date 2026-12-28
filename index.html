@@ -27,29 +27,138 @@
 <header class="topbar">
   <div class="brand"><div class="brand-mark">S</div><div><div class="brand-name">SnapLab</div><div class="brand-sub">Free photo editor</div></div></div>
   <div class="top-actions">
-    <button class="btn btn-quiet" id="installAppBtn" type="button" hidden>Install</button>
-    <a class="btn btn-quiet" href="https://github.com/mhsupto7860/photo-editor" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <span class="privacy">● Private editing · No API key</span>
+    <button class="btn icon" id="undoBtn" title="Undo" aria-label="Undo" disabled>↶</button>
+    <button class="btn icon" id="redoBtn" title="Redo" aria-label="Redo" disabled>↷</button>
+    <button class="btn" id="installBtn" type="button">＋ <span>Install</span></button>
+    <button class="btn" id="resetBtn">↺ <span>Reset</span></button>
+    <button class="btn primary" id="topExportBtn">↓ <span>Export</span></button>
   </div>
 </header>
-<main id="editorWorkspace">
-  <section class="workspace">
-    <div class="workspace-main">
-      <div class="canvas-wrap" id="canvasWrap">
-        <div class="empty-state" id="emptyState">
-          <div class="empty-icon">✦</div>
-          <h1>Your next great image starts here</h1>
-          <p>Drop a photo here or choose one from your device.</p>
-          <label class="btn btn-primary" for="fileInput">Choose photo</label>
-          <input id="fileInput" type="file" accept="image/*">
-        </div>
-        <canvas id="editorCanvas" hidden></canvas>
+<main class="layout" id="editorWorkspace">
+  <aside class="side">
+    <div class="side-label">Workspace</div>
+    <nav class="tool-list" aria-label="Editing tools">
+      <button class="tool-tab active" data-tab="adjust"><span class="ico">◒</span> Adjust</button>
+      <button class="tool-tab" data-tab="filters"><span class="ico">◈</span> Filters</button>
+      <button class="tool-tab" data-tab="crop"><span class="ico">▧</span> Crop & rotate</button>
+      <button class="tool-tab" data-tab="text"><span class="ico">T</span> Text & stickers</button>
+      <button class="tool-tab" data-tab="studio"><span class="ico">✦</span> Studio+</button>
+    </nav>
+    <div class="side-tip"><strong>✦ Made for your moments</strong>Your photos stay on your device. SnapLab edits locally in your browser — no upload, account or API key needed.</div>
+  </aside>
+  <section class="work-area" aria-label="Photo editing canvas">
+    <div class="work-head"><div><div class="work-title">Your canvas</div><div class="work-sub">A little creativity goes a long way.</div></div><div class="file-info" id="fileInfo">No image selected</div></div>
+    <div class="stage" id="stage">
+      <div class="empty-state" id="emptyState">
+        <div class="upload-icon">⇧</div>
+        <h2>Start with a photo</h2>
+        <p>Drop an image here, or browse your device to bring your next idea to life.</p>
+        <button class="btn primary" id="browseBtn">＋ Choose a photo</button>
+        <div class="drop-hint">JPG · PNG · WEBP · GIF first frame</div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap"><canvas id="photoCanvas"></canvas><canvas id="studioOverlay" class="studio-overlay" aria-label="Drawing layer"></canvas><div id="studioCropBox" class="studio-crop-box"></div></div>
+      <div class="stage-footer hidden" id="stageFooter"><span class="image-meta" id="imageMeta">Original image</span><div class="zoom-control"><span>−</span><input id="zoom" type="range" min="25" max="150" value="85" aria-label="Canvas zoom"><span>＋</span><b id="zoomValue">85%</b></div></div>
+    </div>
+    <div class="quickbar">
+      <div class="quick-head"><strong>Quick looks</strong><span>Tap a look to try it</span></div>
+      <div class="presets" id="quickPresets">
+        <button class="preset active" data-preset="original">Original</button>
+        <button class="preset" data-preset="vivid">Vivid</button>
+        <button class="preset" data-preset="soft">Soft</button>
+        <button class="preset" data-preset="cinema">Cinematic</button>
+        <button class="preset" data-preset="warm">Golden hour</button>
+        <button class="preset" data-preset="mono">B&W</button>
+        <button class="preset" data-preset="vintage">Vintage</button>
+        <button class="preset" data-preset="cool">Cool tone</button>
       </div>
     </div>
   </section>
+  <aside class="right-panel">
+    <div class="panel-heading"><h2 id="panelTitle">Adjustments</h2><button id="resetPanel">Reset values</button></div>
+    <div class="panel-intro" id="panelIntro">Fine-tune light, color and detail to get the look just right.</div>
+    <section class="control-panel active" data-panel="adjust">
+      <div class="slider-block"><div class="control-row"><label for="brightness">Brightness</label><output id="brightnessVal">100%</output></div><input class="range" id="brightness" type="range" min="0" max="200" value="100"><div class="range-ends"><span>Darker</span><span>Brighter</span></div></div>
+      <div class="slider-block"><div class="control-row"><label for="contrast">Contrast</label><output id="contrastVal">100%</output></div><input class="range" id="contrast" type="range" min="0" max="200" value="100"><div class="range-ends"><span>Soft</span><span>Strong</span></div></div>
+      <div class="slider-block"><div class="control-row"><label for="saturation">Saturation</label><output id="saturationVal">100%</output></div><input class="range" id="saturation" type="range" min="0" max="200" value="100"><div class="range-ends"><span>Muted</span><span>Vibrant</span></div></div>
+      <div class="panel-divider"></div>
+      <div class="slider-block"><div class="control-row"><label for="warmth">Temperature</label><output id="warmthVal">0</output></div><input class="range" id="warmth" type="range" min="-100" max="100" value="0"><div class="range-ends"><span>Cool</span><span>Warm</span></div></div>
+      <div class="slider-block"><div class="control-row"><label for="blur">Blur</label><output id="blurVal">0 px</output></div><input class="range" id="blur" type="range" min="0" max="12" value="0" step=".5"><div class="range-ends"><span>Sharp</span><span>Dreamy</span></div></div>
+    </section>
+    <section class="control-panel" data-panel="filters">
+      <div class="text-help">Choose a preset to instantly change the mood. You can fine-tune it in Adjust afterwards.</div>
+      <div class="crop-grid">
+        <button class="crop-choice" data-preset="original">Original</button><button class="crop-choice" data-preset="vivid">Vivid</button>
+        <button class="crop-choice" data-preset="soft">Soft glow</button><button class="crop-choice" data-preset="cinema">Cinematic</button>
+        <button class="crop-choice" data-preset="warm">Golden hour</button><button class="crop-choice" data-preset="mono">B&W</button>
+        <button class="crop-choice" data-preset="vintage">Vintage</button><button class="crop-choice" data-preset="cool">Cool tone</button>
+      </div>
+      <div class="panel-divider"></div><div class="text-help">Tip: a subtle filter often looks more natural than pushing every slider to the maximum.</div>
+    </section>
+    <section class="control-panel" data-panel="crop">
+      <div class="text-help">Crop from the center of your current preview. Choose an aspect ratio, then apply it to keep the composition tidy.</div>
+      <div class="control-row"><label>Aspect ratio</label></div>
+      <div class="crop-grid" id="cropChoices">
+        <button class="crop-choice active" data-ratio="free">Original</button><button class="crop-choice" data-ratio="1">1 : 1</button>
+        <button class="crop-choice" data-ratio="0.8">4 : 5</button><button class="crop-choice" data-ratio="1.5">3 : 2</button>
+        <button class="crop-choice" data-ratio="1.7778">16 : 9</button><button class="crop-choice" data-ratio="1.3333">4 : 3</button>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="transform-grid">
+        <button class="btn" id="rotateLeft">↶ Rotate left</button><button class="btn" id="rotateRight">↷ Rotate right</button>
+        <button class="btn" id="flipH">⇋ Flip horizontal</button><button class="btn" id="flipV">⇵ Flip vertical</button>
+      </div>
+      <button class="btn primary" id="applyCrop">✂ Apply center crop</button>
+      <div class="text-help">Cropping is applied to the visible edit, including your current adjustments.</div>
+    </section>
+    <section class="control-panel" data-panel="text">
+      <div><div class="control-row"><label for="overlayText">Your text or sticker</label><output id="textCount">0 / 80</output></div><input class="text-input" id="overlayText" maxlength="80" placeholder="Add a caption to your photo…"></div>
+      <div><div class="control-row"><label for="textSize">Text size</label><output id="textSizeVal">54 px</output></div><input class="range" id="textSize" type="range" min="16" max="150" value="54"></div>
+      <div class="color-row"><input type="color" id="textColor" value="#ffffff"><label for="textColor">Text color</label></div>
+      <label class="toggle-row"><span>Text shadow for readability</span><input type="checkbox" id="textShadow" checked></label>
+      <div class="panel-divider"></div><div class="text-help">Try an emoji too — ❤️ ✨ 🌿 ☀️. Your text is centered near the bottom of the image.</div>
+      <button class="btn" id="clearText">Remove text</button>
+    </section>
+    <section class="control-panel" data-panel="studio">
+      <div class="text-help">Extra tools that run locally in your browser. Draw, add captions and stickers, create frames, apply atmosphere effects or make a freehand crop.</div>
+      <div class="studio-control"><label for="studioMode">Canvas tool</label><select class="select" id="studioMode"><option value="none">Pointer / preview</option><option value="pen">Draw with brush</option><option value="eraser">Erase drawings</option><option value="crop">Freehand crop selection</option></select></div>
+      <div class="mini-grid"><div class="studio-control"><label for="studioColor">Brush / text color</label><input type="color" id="studioColor" value="#ff3d71" class="text-input" style="height:38px;padding:3px"></div><div class="studio-control"><label for="studioBrush">Brush size</label><input class="range" type="range" id="studioBrush" min="2" max="90" value="12"><output id="studioBrushVal">12 px</output></div></div>
+      <div class="studio-buttons"><button class="btn" id="studioUndo">↶ Undo mark</button><button class="btn" id="studioRedo">↷ Redo mark</button><button class="btn" id="studioClear">⌫ Clear marks</button></div>
+      <div class="studio-sep"></div>
+      <div class="studio-control"><label for="studioCaption">Add a caption or sticker</label><input class="text-input" id="studioCaption" maxlength="100" placeholder="Your caption or emoji ✨"></div>
+      <div class="mini-grid"><div class="studio-control"><label for="studioFontSize">Caption size</label><input class="range" type="range" id="studioFontSize" min="16" max="150" value="52"><output id="studioFontSizeVal">52 px</output></div><div class="studio-control"><label for="studioPosition">Caption position</label><select class="select" id="studioPosition"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></div></div>
+      <label class="toggle-row"><span>Caption background</span><input type="checkbox" id="studioTextBg"></label>
+      <div class="studio-buttons"><button class="btn primary" id="studioAddCaption">＋ Add caption</button><button class="btn" id="studioClearCaptions">Remove captions</button></div>
+      <div class="studio-note">Quick stickers</div><div class="studio-buttons"><button class="btn sticker" data-sticker="✨">✨ Sparkle</button><button class="btn sticker" data-sticker="❤️">❤️ Love</button><button class="btn sticker" data-sticker="🌿">🌿 Nature</button><button class="btn sticker" data-sticker="☀️">☀️ Sunshine</button></div>
+      <div class="studio-sep"></div>
+      <div class="studio-control"><label for="studioVignette">Vignette</label><input class="range" type="range" id="studioVignette" min="0" max="100" value="0"></div>
+      <div class="studio-control"><label for="studioGrain">Film grain</label><input class="range" type="range" id="studioGrain" min="0" max="100" value="0"></div>
+      <div class="studio-control"><label for="studioFrame">Frame style</label><select class="select" id="studioFrame"><option value="none">No frame</option><option value="white">White border</option><option value="black">Black border</option><option value="polaroid">Polaroid</option><option value="film">Film strip</option></select></div>
+      <div class="color-row"><input type="color" id="studioFrameColor" value="#ffffff"><label for="studioFrameColor">Frame color</label></div>
+      <div class="studio-buttons"><button class="btn" id="studioResetFx">Reset effects</button><button class="btn" id="studioApplyCrop">✂ Apply crop</button></div>
+      <div class="studio-note" id="studioHint">Choose Draw or Freehand crop, then drag directly on the photo. Use Apply crop to keep the selected area.</div>
+      <div class="studio-sep"></div>
+      <div class="studio-control"><label for="studioExportSize">Export dimensions</label><select class="select" id="studioExportSize"><option value="original">Original size</option><option value="2560">Maximum 2560 px</option><option value="1920">Maximum 1920 px</option><option value="1280">Maximum 1280 px</option><option value="800">Maximum 800 px</option></select></div>
+      <div class="studio-control"><label for="studioQuality">JPG / WEBP quality</label><input class="range" type="range" id="studioQuality" min="50" max="100" value="90"><output id="studioQualityVal">90%</output></div>
+      <div class="studio-note">Export includes your drawings, captions, stickers, effects and frame. Photos remain on your device.</div>
+    </section>
+    <div class="export-box">
+      <strong>Ready to save?</strong>
+      <div class="export-row"><select class="select" id="exportFormat" aria-label="Export format"><option value="image/png">PNG · Best quality</option><option value="image/jpeg">JPG · Smaller file</option><option value="image/webp">WEBP · Modern</option></select></div>
+      <button class="btn primary" id="downloadBtn">↓ Download edited photo</button>
+      <div class="text-help">Your original file is never overwritten.</div>
+    </div>
+  </aside>
 </main>
+<input type="file" id="fileInput" accept="image/*" class="hidden">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="margin:20px;padding:16px;background:#fff;border-radius:12px">SnapLab needs JavaScript enabled to edit photos.</p></noscript>
 </div>
-<script src="./assets/js/editor.js" defer></script>
-<script src="./assets/js/studio.js" defer></script>
-<script src="./assets/js/pwa.js" defer></script>
+
+
+
+<script src="./assets/js/editor.js"></script>
+<script src="./assets/js/studio.js"></script>
+<script src="./assets/js/pwa.js"></script>
 </body>
 </html>

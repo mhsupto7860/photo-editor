@@ -115,7 +115,7 @@
       <div class="text-help">Extra tools that run locally in your browser. Draw, add captions and stickers, create frames, apply atmosphere effects or make a freehand crop.</div>
       <div class="studio-control"><label for="studioMode">Canvas tool</label><select class="select" id="studioMode"><option value="none">Pointer / preview</option><option value="pen">Draw with brush</option><option value="eraser">Erase drawings</option><option value="crop">Freehand crop selection</option></select></div>
       <div class="mini-grid"><div class="studio-control"><label for="studioColor">Brush / text color</label><input type="color" id="studioColor" value="#ff3d71" class="text-input" style="height:38px;padding:3px"></div><div class="studio-control"><label for="studioBrush">Brush size</label><input class="range" type="range" id="studioBrush" min="2" max="90" value="12"><output id="studioBrushVal">12 px</output></div></div>
-      <div class="studio-buttons"><button class="btn" id="studioUndo">↶ Undo mark</button><button class="btn" id="studioClear">⌫ Clear marks</button></div>
+      <div class="studio-buttons"><button class="btn" id="studioUndo">↶ Undo mark</button><button class="btn" id="studioRedo">↷ Redo mark</button><button class="btn" id="studioClear">⌫ Clear marks</button></div>
       <div class="studio-sep"></div>
       <div class="studio-control"><label for="studioCaption">Add a caption or sticker</label><input class="text-input" id="studioCaption" maxlength="100" placeholder="Your caption or emoji ✨"></div>
       <div class="mini-grid"><div class="studio-control"><label for="studioFontSize">Caption size</label><input class="range" type="range" id="studioFontSize" min="16" max="150" value="52"><output id="studioFontSizeVal">52 px</output></div><div class="studio-control"><label for="studioPosition">Caption position</label><select class="select" id="studioPosition"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></div></div>
@@ -263,6 +263,7 @@
     updateCropBox();
   }
   function point(e){const r=photo.getBoundingClientRect(),d=dims();return{x:Math.max(0,Math.min(d.w,(e.clientX-r.left)*d.w/r.width)),y:Math.max(0,Math.min(d.h,(e.clientY-r.top)*d.h/r.height))};}
+  function rounded(c,x,y,w,h,radius){c.beginPath();if(typeof c.roundRect==="function"){c.roundRect(x,y,w,h,radius);}else{const r=Math.min(radius,w/2,h/2);c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);} }
   function drawOverlay(){
     syncOverlaySize(false);const d=dims();if(!d.w||!d.h)return;octx.clearRect(0,0,d.w,d.h);
     strokes.forEach(st=>{if(!st.points.length)return;octx.save();octx.globalCompositeOperation=st.erase?"destination-out":"source-over";octx.strokeStyle=st.color;octx.lineWidth=Math.max(1,st.size*d.w/1000);octx.lineCap="round";octx.lineJoin="round";octx.beginPath();octx.moveTo(st.points[0].x*d.w,st.points[0].y*d.h);st.points.slice(1).forEach(p=>octx.lineTo(p.x*d.w,p.y*d.h));if(st.points.length===1)octx.lineTo(st.points[0].x*d.w+.1,st.points[0].y*d.h+.1);octx.stroke();octx.restore();});
@@ -270,7 +271,7 @@
       const size=Math.max(16,c.size*d.w/1000),lines=c.text.split("\n").slice(0,4),lineHeight=size*1.18;
       const y=c.position==="top"?Math.max(size,d.h*.13):c.position==="center"?d.h/2-(lines.length-1)*lineHeight/2:d.h-Math.max(size,d.h*.1)-(lines.length-1)*lineHeight;
       octx.save();octx.textAlign="center";octx.textBaseline="middle";octx.font="800 "+size+"px system-ui, sans-serif";octx.lineJoin="round";
-      lines.forEach((line,i)=>{const yy=y+i*lineHeight;if(c.bg){const width=Math.min(d.w*.9,octx.measureText(line).width+size*.6),height=size*1.35;octx.fillStyle="rgba(15,18,28,.62)";octx.beginPath();octx.roundRect((d.w-width)/2,yy-height/2,width,height,height*.25);octx.fill();}octx.shadowColor="rgba(0,0,0,.7)";octx.shadowBlur=size*.2;octx.fillStyle=c.color;octx.fillText(line,d.w/2,yy,d.w*.9);});
+      lines.forEach((line,i)=>{const yy=y+i*lineHeight;if(c.bg){const width=Math.min(d.w*.9,octx.measureText(line).width+size*.6),height=size*1.35;octx.fillStyle="rgba(15,18,28,.62)";rounded(octx,(d.w-width)/2,yy-height/2,width,height,height*.25);octx.fill();}octx.shadowColor="rgba(0,0,0,.7)";octx.shadowBlur=size*.2;octx.fillStyle=c.color;octx.fillText(line,d.w/2,yy,d.w*.9);});
       octx.restore();
     });
     if(vignette>0){octx.save();octx.globalCompositeOperation="multiply";const g=octx.createRadialGradient(d.w/2,d.h/2,Math.min(d.w,d.h)*.18,d.w/2,d.h/2,Math.max(d.w,d.h)*.72);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(9,12,22,"+(vignette/115)+")");octx.fillStyle=g;octx.fillRect(0,0,d.w,d.h);octx.restore();}
@@ -287,7 +288,7 @@
   overlay.addEventListener("pointerup",finish);overlay.addEventListener("pointercancel",finish);overlay.addEventListener("lostpointercapture",finish);
   qs("#studioBrush").addEventListener("input",e=>{brush=Number(e.target.value);qs("#studioBrushVal").textContent=brush+" px";});
   qs("#studioColor").addEventListener("input",e=>brushColor=e.target.value);
-  qs("#studioUndo").addEventListener("click",()=>{if(strokes.length){redoMarks.push(strokes.pop());drawOverlay();}});
+  qs("#studioUndo").addEventListener("click",()=>{if(strokes.length){redoMarks.push(strokes.pop());drawOverlay();}});qs("#studioRedo").addEventListener("click",()=>{if(redoMarks.length){strokes.push(redoMarks.pop());drawOverlay();}});
   qs("#studioClear").addEventListener("click",()=>{strokes=[];redoMarks=[];drawOverlay();tell("Drawings cleared.");});
   qs("#studioAddCaption").addEventListener("click",()=>{const value=qs("#studioCaption").value.trim();if(!value){tell("Write a caption or emoji first.");return;}captions.push({text:value,size:Number(qs("#studioFontSize").value),position:qs("#studioPosition").value,color:qs("#studioColor").value,bg:qs("#studioTextBg").checked});qs("#studioCaption").value="";drawOverlay();tell("Caption added to your photo.");});
   qs("#studioFontSize").addEventListener("input",e=>qs("#studioFontSizeVal").textContent=e.target.value+" px");
@@ -306,7 +307,10 @@
   Object.keys(extraLooks).forEach(name=>{const make=()=>{const v=extraLooks[name];[["brightness",v[0]],["contrast",v[1]],["saturation",v[2]],["warmth",v[3]],["blur",v[4]]].forEach(([id,value])=>{const el=qs("#"+id);if(el){el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}});vignette=v[6];qs("#studioVignette").value=v[6];grain=v[5];qs("#studioGrain").value=v[5];drawOverlay();tell(name.charAt(0).toUpperCase()+name.slice(1)+" look applied.");};qsa("[data-preset='"+name+"']").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();make();}));});
   const mo=new MutationObserver(()=>{if(photo.width&&photo.height){syncOverlaySize(true);drawOverlay();}});mo.observe(photo,{attributes:true,attributeFilter:["width","height"]});
   const ro=new ResizeObserver(()=>syncOverlaySize(false));ro.observe(photo);
-  fileInput.addEventListener("change",()=>setTimeout(()=>{strokes=[];redoMarks=[];captions=[];vignette=0;grain=0;frame="none";cropRect=null;qs("#studioVignette").value=0;qs("#studioGrain").value=0;qs("#studioFrame").value="none";syncOverlaySize(false);drawOverlay();},150));
+  function clearStudioState(){strokes=[];redoMarks=[];captions=[];vignette=0;grain=0;frame="none";cropRect=null;qs("#studioVignette").value=0;qs("#studioGrain").value=0;qs("#studioFrame").value="none";if(photo.width&&photo.height){syncOverlaySize(false);drawOverlay();}else{octx.clearRect(0,0,overlay.width,overlay.height);}}
+  fileInput.addEventListener("change",()=>{clearStudioState();setTimeout(()=>{syncOverlaySize(false);drawOverlay();},180);});
+  qs("#stage").addEventListener("drop",clearStudioState,true);
+  ["#resetBtn","#resetPanel"].forEach(sel=>qs(sel).addEventListener("click",()=>{clearStudioState();setMode("none");}));
   window.addEventListener("resize",()=>syncOverlaySize(false));
   qs("#studioQualityVal").textContent="90%";setMode("none");qsa(".tool-tab").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.tab==="studio"){qs("#panelTitle").textContent="Studio tools";qs("#panelIntro").textContent="Brush, captions, stickers, frames and export enhancements — all without an API key.";}else{setMode("none");cropRect=null;updateCropBox();}}));
 })();
